@@ -25,8 +25,22 @@ export interface MediaUsagePostReference {
   usedAs: MediaUsageRole[];
 }
 
+// How a notice uses a media item: its main file, an attachment, or embedded
+// in its text body.
+export type MediaUsageNoticeRole = "file" | "attachment" | "content";
+
+export interface MediaUsageNoticeReference {
+  noticeId: string;
+  title: string;
+  slug: string;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  trashed: boolean;
+  usedAs: MediaUsageNoticeRole[];
+}
+
 export interface MediaUsage {
   inUse: boolean;
   posts: MediaUsagePostReference[];
   usedByAuthorAvatar: boolean;
+  notices: MediaUsageNoticeReference[];
 }

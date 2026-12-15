@@ -14,6 +14,7 @@ export const SITEMAP_REVALIDATE_SECONDS = 3600;
 export const POSTS_PER_PAGE = 9;
 export const ADMIN_POSTS_PER_PAGE = 10;
 export const ADMIN_SUBSCRIBERS_PER_PAGE = 20;
+export const ADMIN_NOTICES_PER_PAGE = 10;
 // The admin post list endpoint only sorts by createdAt — fetch a larger pool
 // and re-sort by updatedAt client-side, then trim to the display count.
 export const ADMIN_DASHBOARD_ACTIVITY_FETCH_LIMIT = 20;
@@ -48,6 +49,15 @@ export const MAX_CATEGORY_DESCRIPTION_LENGTH = 500;
 export const MAX_TAG_NAME_LENGTH = 100;
 export const MAX_CONTACT_MESSAGE_LENGTH = 5000;
 export const MAX_CONTACT_NAME_LENGTH = 100;
+// Notices — must mirror backend/src/modules/notices/notice.dto.ts.
+export const MAX_NOTICE_TITLE_LENGTH = 300;
+export const MAX_NOTICE_SUMMARY_LENGTH = 500;
+export const MAX_NOTICE_REFERENCE_NO_LENGTH = 100;
+export const MAX_NOTICE_ATTACHMENTS = 5;
+export const MAX_AUTHORITY_NAME_LENGTH = 150;
+export const MAX_AUTHORITY_SHORT_NAME_LENGTH = 20;
+// Display text only: the API enforces the real limit (409 PIN_LIMIT_REACHED).
+export const NOTICE_PIN_LIMIT = 5;
 
 // Media upload
 export const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];

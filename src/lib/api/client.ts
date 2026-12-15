@@ -25,6 +25,12 @@ export class ApiRequestError extends Error {
     public readonly status: number,
     public readonly code?: string,
     public readonly details?: ValidationIssue[],
+    /**
+     * error.details exactly as the API sent it. `details` above keeps only
+     * { field, message } items; errors that carry other shapes (e.g. the
+     * notices PIN_LIMIT_REACHED list) are read from here.
+     */
+    public readonly rawDetails?: unknown,
   ) {
     super(message);
     this.name = "ApiRequestError";
@@ -74,7 +80,8 @@ async function unwrapResponse<T>(res: Response): Promise<T> {
     const details = !body.success
       ? parseValidationIssues(body.error?.details)
       : undefined;
-    throw new ApiRequestError(message, res.status, code, details);
+    const rawDetails = !body.success ? body.error?.details : undefined;
+    throw new ApiRequestError(message, res.status, code, details, rawDetails);
   }
 
   return body.data;

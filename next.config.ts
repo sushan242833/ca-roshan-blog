@@ -153,6 +153,7 @@ const nextConfig: NextConfig = {
   // header.tsx) can read them. Default "0" (off) when the var is unset.
   env: {
     FEATURE_FLAG_CONTACT_PAGE: process.env.FEATURE_FLAG_CONTACT_PAGE ?? "0",
+    FEATURE_FLAG_NOTICES: process.env.FEATURE_FLAG_NOTICES ?? "0",
   },
 
   turbopack: {
