@@ -14,6 +14,7 @@ import {
   parseIsoDate,
   todayInKathmandu,
 } from "@/lib/nepali-date";
+import { capitalizeFirstLetter } from "@/lib/notices";
 import type {
   AdminNoticeDetail,
   NoticeAuthority,
@@ -308,7 +309,8 @@ export function previewNoticeFromValues(
   return {
     id: saved?.id ?? "preview",
     slug: saved?.slug ?? "preview",
-    title: values.title.trim() || "Untitled notice",
+    // As the public site will show it.
+    title: capitalizeFirstLetter(values.title.trim()) || "Untitled notice",
     format: values.format,
     summary: summary || null,
     referenceNo: referenceNo || null,

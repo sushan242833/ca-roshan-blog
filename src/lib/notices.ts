@@ -204,18 +204,38 @@ const CACHED: ApiRequestOptions = {
 const UNCACHED: ApiRequestOptions = { cache: "no-store" };
 
 /**
+ * A title as the public site shows it: the first letter capitalised, the rest
+ * exactly as written ("notice test 2" -> "Notice test 2"). Leading quotes or
+ * brackets are skipped; a title starting with a number is left alone.
+ */
+export function capitalizeFirstLetter(title: string): string {
+  return title.replace(/^([\s"'“‘«(\[]*)(\p{Ll})/u, (_, lead: string, letter: string) =>
+    `${lead}${letter.toLocaleUpperCase()}`,
+  );
+}
+
+function withDisplayTitle<T extends { title: string }>(notice: T): T {
+  return { ...notice, title: capitalizeFirstLetter(notice.title) };
+}
+
+/**
  * Server fetch of one page of the public list. A search is never cached (the
  * terms are unbounded, as on /blogs); everything else is reused for 5 minutes
  * and purged at once by the admin's "notices" revalidation.
  */
-export function fetchPublicNotices(
+export async function fetchPublicNotices(
   filters: PublicNoticeFilters,
   limit: number = PUBLIC_NOTICES_PER_PAGE,
 ): Promise<PublicNoticeListResponse> {
-  return apiRequest<PublicNoticeListResponse>(
+  const data = await apiRequest<PublicNoticeListResponse>(
     `${PUBLIC_NOTICE_API.list}?${listQuery(filters, limit)}`,
     filters.search ? UNCACHED : CACHED,
   );
+  return {
+    ...data,
+    pinned: data.pinned.map(withDisplayTitle),
+    items: data.items.map(withDisplayTitle),
+  };
 }
 
 /**
@@ -223,15 +243,16 @@ export function fetchPublicNotices(
  * the cache (the popup, opened by a click); the server render of a deep link
  * uses the 5-minute cache.
  */
-export function fetchPublicNotice(
+export async function fetchPublicNotice(
   slug: string,
   filters: PublicNoticeFilters,
   options: { live?: boolean; signal?: AbortSignal } = {},
 ): Promise<PublicNoticeDetail> {
-  return apiRequest<PublicNoticeDetail>(
+  const notice = await apiRequest<PublicNoticeDetail>(
     `${PUBLIC_NOTICE_API.detail(slug)}?${detailQuery(filters)}`,
     options.live ? { ...UNCACHED, signal: options.signal } : CACHED,
   );
+  return withDisplayTitle(notice);
 }
 
 /**
