@@ -77,3 +77,10 @@ export const PREVIEW_TOKEN_EXPIRY_MINUTES = 60;
 // Auth session — presence-only cookie checked by proxy.ts
 export const SESSION_COOKIE_NAME = "ca_roshan_session";
 export const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // mirrors backend refresh token lifetime
+
+// Public notices: list page size, and how long cached notice data is reused.
+// Admin changes purge the "notices" tag at once; this window only bounds how
+// late a scheduled notice can appear.
+export const PUBLIC_NOTICES_PER_PAGE = 10;
+export const NOTICES_REVALIDATE_SECONDS = 300;
+export const NOTICE_NEW_DAYS = 7;

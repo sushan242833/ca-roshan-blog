@@ -12,10 +12,12 @@ import {
   CalendarClock,
   Check,
   Copy,
+  Eye,
   FileText,
   Image as ImageIcon,
   X,
 } from "lucide-react";
+import NoticeModal from "@/components/notices/notice-modal";
 import Spinner from "@/components/ui/spinner";
 import FormMessage from "@/components/ui/form-message";
 import RichTextEditor from "@/components/admin/rich-text-editor";
@@ -41,6 +43,7 @@ import type {
   NoticeAuthority,
   NoticeAuthorityPayload,
   NoticeCreatePayload,
+  NoticeDetail,
   NoticeFormat,
   PinLimitDetail,
 } from "@/types/notice";
@@ -58,6 +61,7 @@ import {
   hasReadableText,
   kathmanduNowInput,
   postingOf,
+  previewNoticeFromValues,
   type NoticeFormValues,
   type NoticePosting,
 } from "./notice-editor-schema";
@@ -205,6 +209,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
   const [formError, setFormError] = useState("");
   const [pinLimit, setPinLimit] = useState<PinLimitState | null>(null);
   const [copied, setCopied] = useState(false);
+  const [preview, setPreview] = useState<NoticeDetail | null>(null);
   const [savedNotice, setSavedNotice] = useState<AdminNoticeDetail | null>(null);
 
   const {
@@ -492,6 +497,26 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
   const sharePath = notice ? noticeSharePath(notice.slug) : null;
   const savedPostedAt = notice?.postedAt ?? null;
 
+  const previewButton = (
+    <button
+      type="button"
+      onClick={() =>
+        setPreview(
+          previewNoticeFromValues(
+            getValues(),
+            authorities,
+            notice ? { id: notice.id, slug: notice.slug } : null,
+          ),
+        )
+      }
+      disabled={busy}
+      className={OUTLINE_BUTTON}
+    >
+      <Eye size={16} aria-hidden="true" />
+      Preview
+    </button>
+  );
+
   const saveButtons = (
     <>
       {savedStatus === null ? (
@@ -543,6 +568,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
           >
             Cancel
           </Link>
+          {previewButton}
           {saveButtons}
         </div>
       </div>
@@ -944,8 +970,18 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
 
       {/* Mobile: sticky save bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden [&>button]:flex-1">
+        {previewButton}
         {saveButtons}
       </div>
+
+      {preview && (
+        <NoticeModal
+          open
+          mode="preview"
+          state={{ status: "ready", notice: preview }}
+          onClose={() => setPreview(null)}
+        />
+      )}
 
       {pinLimit && (
         <PinLimitDialog

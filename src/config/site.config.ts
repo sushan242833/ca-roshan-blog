@@ -49,6 +49,7 @@ const ALL_NAV_LINKS: GatedNavLink[] = [
   { label: "About", href: "/about" },
   { label: "Blogs", href: "/blogs" },
   { label: "Categories", href: "/categories" },
+  { label: "Notices", href: "/notices", feature: "notices" },
   { label: "Contact", href: "/contact", feature: "contactPage" },
 ];
 

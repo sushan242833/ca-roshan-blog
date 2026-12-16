@@ -132,6 +132,18 @@ export function bsToAd(year: number, month: number, day: number): string | null 
   }
 }
 
+/** "2026-12-12" + 3 days -> "2026-12-15". Null if the input is invalid. */
+export function addDaysToIsoDate(isoDate: string, days: number): string | null {
+  const parts = parseIsoDate(isoDate);
+  if (!parts) return null;
+  const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days));
+  return toIsoDate({
+    year: date.getUTCFullYear(),
+    month: date.getUTCMonth() + 1,
+    day: date.getUTCDate(),
+  });
+}
+
 /** "2026-12-12" -> "12 Dec 2026". Returns the input unchanged if invalid. */
 export function formatAdDate(isoDate: string): string {
   const parts = parseIsoDate(isoDate);

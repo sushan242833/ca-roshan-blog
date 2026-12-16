@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,10 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/revalidate", () => ({ revalidatePublicContent: vi.fn() }));
 vi.mock("@/components/admin/rich-text-editor", () => ({ default: () => null }));
 vi.mock("@/components/admin/notices/notice-file-field", () => ({ default: () => null }));
+vi.mock("@/components/notices/pdf-support", () => ({ isPdfViewerSupported: () => true }));
+vi.mock("@/components/notices/notice-pdf-viewer", () => ({
+  default: ({ fileUrl }: { fileUrl: string }) => <div data-testid="pdf-viewer">{fileUrl}</div>,
+}));
 vi.mock("@/components/providers/auth-provider", () => ({
   useAuth: () => ({ authedFetch: fetchMock, getAccessToken: () => "token" }),
 }));
@@ -205,6 +209,31 @@ describe("NoticeEditor", () => {
       await userEvent.click(screen.getAllByRole("button", { name: "Save Changes" })[0]);
       await waitFor(() => expect(patches()).toHaveLength(1));
       expect(confirm).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Preview", () => {
+    it("shows the popup with the unsaved form values, without saving", async () => {
+      renderEditor("n1");
+      const title = await screen.findByLabelText(/Notice Title/);
+      fireEvent.change(title, { target: { value: "Unsaved new title" } });
+      fireEvent.change(screen.getByLabelText("Reference / Notice No."), { target: { value: "IRD/99" } });
+
+      await userEvent.click(screen.getAllByRole("button", { name: "Preview" })[0]);
+
+      const modal = await screen.findByTestId("notice-modal");
+      expect(within(modal).getByText("Preview, not yet published")).toBeInTheDocument();
+      expect(within(modal).getByRole("heading", { name: "Unsaved new title" })).toBeInTheDocument();
+      expect(within(modal).getByTestId("notice-meta")).toHaveTextContent("Ref: IRD/99");
+      expect(within(modal).getAllByTestId("authority-pill")[0]).toHaveTextContent("IRD");
+      expect(await within(modal).findByTestId("pdf-viewer")).toHaveTextContent("/n.pdf");
+      expect(within(modal).queryByRole("button", { name: /Next notice/ })).toBeNull();
+      expect(within(modal).queryByRole("button", { name: "Copy link" })).toBeNull();
+      expect(patches()).toHaveLength(0);
+
+      await userEvent.click(within(modal).getByRole("button", { name: /Back to edit/ }));
+      await waitFor(() => expect(screen.queryByTestId("notice-modal")).toBeNull());
+      expect(screen.getByLabelText(/Notice Title/)).toHaveValue("Unsaved new title");
     });
   });
 });

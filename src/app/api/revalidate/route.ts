@@ -23,8 +23,8 @@ const SCOPE_TARGETS: Record<RevalidateScope, RevalidateTarget[]> = {
     { path: "/categories/[slug]", type: "page" },
     { path: "/sitemap.xml" },
   ],
-  // The home page notice strip, the public Notices page and the sitemap.
-  notices: [{ path: "/" }, { path: "/notices" }, { path: "/sitemap.xml" }],
+  // The public Notices page and the sitemap.
+  notices: [{ path: "/notices" }, { path: "/sitemap.xml" }],
 };
 
 const SCOPE_TAGS: Record<RevalidateScope, string[]> = {

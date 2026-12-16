@@ -53,6 +53,20 @@ export interface NoticeDetail extends NoticeSummary {
   attachments: NoticeMedia[];
 }
 
+/** GET /v1/notices: the pinned block (page 1 only) and the regular page. */
+export interface PublicNoticeListResponse {
+  pinned: NoticeSummary[];
+  items: NoticeSummary[];
+  /** Counts the regular (unpinned) notices only. */
+  pagination: PaginationMeta;
+}
+
+/** GET /v1/notices/:slug, with its neighbours in the same filtered order. */
+export interface PublicNoticeDetail extends NoticeDetail {
+  previousSlug: string | null;
+  nextSlug: string | null;
+}
+
 interface AdminNoticeFields {
   status: NoticeStatus;
   displayStatus: NoticeDisplayStatus;

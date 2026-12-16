@@ -16,7 +16,9 @@ import {
 } from "@/lib/nepali-date";
 import type {
   AdminNoticeDetail,
+  NoticeAuthority,
   NoticeCreatePayload,
+  NoticeDetail,
   NoticeMedia,
 } from "@/types/notice";
 
@@ -288,5 +290,34 @@ export function buildNoticePayload(
     pinUntil: values.isPinned && values.pinUntil ? values.pinUntil : null,
     archiveAfter: values.archiveAfter || null,
     attachmentMediaIds: isText ? values.attachments.map((media) => media.id) : [],
+  };
+}
+
+/**
+ * The notice as the public popup would show it, built from the editor's
+ * current (possibly unsaved) values, for the admin Preview.
+ */
+export function previewNoticeFromValues(
+  values: NoticeFormValues,
+  authorities: readonly NoticeAuthority[],
+  saved: { id: string; slug: string } | null,
+): NoticeDetail {
+  const isText = values.format === "TEXT";
+  const summary = values.summary.trim();
+  const referenceNo = values.referenceNo.trim();
+  return {
+    id: saved?.id ?? "preview",
+    slug: saved?.slug ?? "preview",
+    title: values.title.trim() || "Untitled notice",
+    format: values.format,
+    summary: summary || null,
+    referenceNo: referenceNo || null,
+    releasedOn: values.releasedOn,
+    postedAt: values.postedAt ? kathmanduInputToIso(values.postedAt) : null,
+    isPinned: values.isPinned,
+    authority: authorities.find((authority) => authority.id === values.authorityId) ?? null,
+    content: isText ? values.content : null,
+    media: isText ? null : values.media,
+    attachments: isText ? values.attachments : [],
   };
 }
