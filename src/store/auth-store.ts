@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { toast } from "sonner";
 import {
   apiRequest,
   authenticatedApiRequest,
@@ -31,7 +32,9 @@ export interface AuthStoreState {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   /**
-   * Clears the session (best-effort backend logout + local state/cookie).
+   * Ends the server session (via the refresh cookie) and clears local
+   * state/cookie. Local state is cleared even if the server call fails; the
+   * user is then told to sign out again when online.
    * Navigation to /login is intentionally NOT done here — the useAuth() hook
    * wraps this to redirect, keeping the store free of router coupling exactly
    * where the old provider used it.
@@ -57,6 +60,9 @@ export interface AuthStoreState {
 // Refresh this long before the token's exp claim so long editing sessions
 // never actually hit a 401 (the retry path remains as the fallback).
 export const PROACTIVE_REFRESH_LEEWAY_MS = 60_000;
+
+export const LOGOUT_SERVER_UNREACHABLE_MESSAGE =
+  "You were signed out on this device, but the server could not be reached. Sign out again when online.";
 
 function setSessionCookie() {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
@@ -220,12 +226,19 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   },
 
   logout: async () => {
+    // The backend ends the session from the httpOnly refresh cookie (sent via
+    // credentials: "include"), so this works even after the access token has
+    // expired. The token is sent too when present, as a fallback.
+    const accessToken = get().accessToken;
     try {
-      await authenticatedApiRequest("/v1/auth/logout", get().accessToken, {
+      await apiRequest("/v1/auth/logout", {
         method: "POST",
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       });
     } catch {
-      // Best-effort — local state is cleared below regardless.
+      // Local state is cleared below regardless, but the refresh cookie may
+      // still be live on the server, so say so.
+      toast.warning(LOGOUT_SERVER_UNREACHABLE_MESSAGE);
     } finally {
       get().applyAccessToken(null);
       set({ admin: null });

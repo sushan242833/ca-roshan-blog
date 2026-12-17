@@ -1,5 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Requirements
+
+- **Node.js 22.13 or later** (22.x from 22.13, or 24.x). `pdfjs-dist` 6.5.438, the PDF renderer that `react-pdf` 11.1.0 pins exactly, declares `"engines": { "node": ">=22.13.0 || >=24" }`. Set the Vercel project's Node.js version to 22.x or 24.x; local development uses 24.x.
+- **pdf.js runtime files.** `scripts/copy-pdfjs-assets.mjs` copies the pdf.js worker, cMaps, standard fonts, ICC profiles and wasm decoders from `node_modules/pdfjs-dist` into `public/pdfjs/`, so the Notices PDF viewer loads them from this site. It runs on `postinstall`, `predev` and `prebuild`; `public/pdfjs/` is git-ignored. The app uses pdf.js's legacy build (aliased in `next.config.ts`), which supports Chrome 125+, Safari 18+, Firefox ESR and Chromium Edge. Older browsers get the "Open full PDF" / "Download PDF" fallback.
+
 ## Getting Started
 
 First, run the development server:
@@ -27,8 +32,9 @@ Flags follow the `FEATURE_FLAG_*` convention: the string `"1"` turns a feature *
 | Flag | Default | Values | Effect |
 | --- | --- | --- | --- |
 | `FEATURE_FLAG_CONTACT_PAGE` | `0` (off) | `1` = on, `0`/unset = off | Shows the Contact nav link, renders `/contact` (otherwise 404), and lists `/contact` in the sitemap. |
+| `FEATURE_FLAG_NOTICES` | `0` (off) | `1` = on, `0`/unset = off | Shows the Notices admin nav item and renders `/admin/notices`, `/admin/notices/new` and `/admin/notices/[id]/edit`; shows the public Notices nav link, `/notices` and the home "Latest Notices" strip, and lists `/notices` and each notice in the sitemap (otherwise all 404 or hidden). |
 
-**Build-time (frontend).** The value is inlined at build via the `env` mapping in `next.config.ts`, so flipping the frontend half requires a **rebuild** (`npm run build`), not just a restart. The matching **backend** flag (`FEATURE_FLAG_CONTACT_PAGE`, which gates `POST /api/v1/contact`) is read at **runtime** and only needs a restart. Set both `.env` files to the same value.
+**Build-time (frontend).** The value is inlined at build via the `env` mapping in `next.config.ts`, so flipping the frontend half requires a **rebuild** (`npm run build`), not just a restart. The matching **backend** flag (`FEATURE_FLAG_CONTACT_PAGE`, which gates `POST /api/v1/contact`) is read at **runtime** and only needs a restart. Set both `.env` files to the same value. The same applies to `FEATURE_FLAG_NOTICES`: the backend flag mounts the `/api/v1/notices`, `/api/v1/notice-authorities` and admin notice routes, so turn both on together.
 
 ## Learn More
 
