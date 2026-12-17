@@ -10,7 +10,7 @@ import FormMessage from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/components/providers/auth-provider";
 import { getPageNumbers } from "@/components/blogs/pagination";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import {
   ADMIN_NOTICES_PER_PAGE,
   MIN_SEARCH_LENGTH,
@@ -142,9 +142,7 @@ function NoticesManagerInner() {
   const pagination = listQuery.data?.pagination ?? null;
   const authorities = authoritiesQuery.data ?? [];
   const error = listQuery.isError
-    ? listQuery.error instanceof ApiRequestError
-      ? listQuery.error.message
-      : "Failed to load notices."
+    ? apiErrorMessage(listQuery.error, "Failed to load notices.")
     : "";
 
   // Deleting the last row of the last page: step back to a page with rows.
@@ -183,7 +181,7 @@ function NoticesManagerInner() {
       await action();
       toast.success(success);
     } catch (err) {
-      toast.error(err instanceof ApiRequestError ? err.message : failure);
+      toast.error(apiErrorMessage(err, failure));
     } finally {
       setPendingId(null);
     }
@@ -203,7 +201,7 @@ function NoticesManagerInner() {
       if (details) {
         setPinLimit({ notice, details, attempt: 0 });
       } else {
-        toast.error(err instanceof ApiRequestError ? err.message : "Failed to pin notice.");
+        toast.error(apiErrorMessage(err, "Failed to pin notice."));
       }
     } finally {
       setPendingId(null);
@@ -221,7 +219,7 @@ function NoticesManagerInner() {
       if (details) {
         setPinLimit({ ...pinLimit, details, attempt: pinLimit.attempt + 1 });
       } else {
-        toast.error(err instanceof ApiRequestError ? err.message : "Failed to pin notice.");
+        toast.error(apiErrorMessage(err, "Failed to pin notice."));
       }
     }
   }
@@ -481,7 +479,7 @@ function NoticesManagerInner() {
               toast.success("Notice deleted");
               setDeleteTarget(null);
             } catch (err) {
-              toast.error(err instanceof ApiRequestError ? err.message : "Failed to delete notice.");
+              toast.error(apiErrorMessage(err, "Failed to delete notice."));
             }
           }}
           onArchive={async () => {
@@ -490,7 +488,7 @@ function NoticesManagerInner() {
               toast.success("Notice archived");
               setDeleteTarget(null);
             } catch (err) {
-              toast.error(err instanceof ApiRequestError ? err.message : "Failed to archive notice.");
+              toast.error(apiErrorMessage(err, "Failed to archive notice."));
             }
           }}
         />

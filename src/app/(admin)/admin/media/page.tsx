@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { queryKeys } from "@/lib/query-keys";
@@ -145,9 +145,7 @@ export default function AdminMediaPage() {
   const items = mediaQuery.data ?? EMPTY_MEDIA_ITEMS;
   const isLoading = mediaQuery.isPending;
   const error = mediaQuery.isError
-    ? mediaQuery.error instanceof ApiRequestError
-      ? mediaQuery.error.message
-      : "Failed to load media."
+    ? apiErrorMessage(mediaQuery.error, "Failed to load media.")
     : "";
 
   const filteredItems = search.trim()
@@ -293,11 +291,7 @@ export default function AdminMediaPage() {
           queryKey: queryKeys.mediaUsage(deleteTarget.id),
         });
       }
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Failed to delete media.",
-      );
+      toast.error(apiErrorMessage(err, "Failed to delete media."));
     }
   }
 

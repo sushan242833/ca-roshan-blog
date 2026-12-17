@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, CheckCircle2, PenLine, Users } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatRelativeTime } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -65,9 +65,7 @@ export default function AdminDashboardPage() {
   const isLoading = statsQuery.isPending || recentQuery.isPending;
   const errorSource = statsQuery.error ?? recentQuery.error;
   const error = errorSource
-    ? errorSource instanceof ApiRequestError
-      ? errorSource.message
-      : "Failed to load dashboard data."
+    ? apiErrorMessage(errorSource, "Failed to load dashboard data.")
     : "";
 
   const statCards: StatCard[] = stats

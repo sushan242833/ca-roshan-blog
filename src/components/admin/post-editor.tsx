@@ -11,7 +11,7 @@ import { z } from "zod";
 import { Eye, ImagePlus, X } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { htmlToPlainText } from "@/lib/format";
@@ -232,9 +232,7 @@ export default function PostEditor({ postId }: PostEditorProps) {
     tagsQuery.error ??
     (isEditMode ? postQuery.error : null);
   const loadError = loadErrorSource
-    ? loadErrorSource instanceof ApiRequestError
-      ? loadErrorSource.message
-      : "Failed to load the editor."
+    ? apiErrorMessage(loadErrorSource, "Failed to load the editor.")
     : "";
 
   const appliedPostIdRef = useRef<string | null>(null);
@@ -385,11 +383,7 @@ export default function PostEditor({ postId }: PostEditorProps) {
     try {
       await openPostPreview(post, authedFetch);
     } catch (err) {
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Failed to generate preview link.",
-      );
+      toast.error(apiErrorMessage(err, "Failed to generate preview link."));
     } finally {
       setIsPreviewing(false);
     }
@@ -444,11 +438,7 @@ export default function PostEditor({ postId }: PostEditorProps) {
           toast.error("Failed to refresh tags.");
         }
       } else {
-        toast.error(
-          err instanceof ApiRequestError
-            ? err.message
-            : "Failed to create tag.",
-        );
+        toast.error(apiErrorMessage(err, "Failed to create tag."));
       }
     } finally {
       setIsCreatingTag(false);

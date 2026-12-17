@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatPostDate } from "@/lib/format";
 import { revalidatePublicContent } from "@/lib/revalidate";
@@ -179,9 +179,7 @@ function ManagePosts() {
   const stats = statsQuery.data ?? null;
   const isLoading = postsQuery.isPending;
   const error = postsQuery.isError
-    ? postsQuery.error instanceof ApiRequestError
-      ? postsQuery.error.message
-      : "Failed to load posts."
+    ? apiErrorMessage(postsQuery.error, "Failed to load posts.")
     : "";
 
   // Deleting the last row of the final page leaves it empty — snap back to the
@@ -255,11 +253,7 @@ function ManagePosts() {
     try {
       await transitionStatus(post, action, successMessage);
     } catch (err) {
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : `Failed to ${action} post.`,
-      );
+      toast.error(apiErrorMessage(err, `Failed to ${action} post.`));
     }
   }
 
@@ -273,11 +267,7 @@ function ManagePosts() {
       );
       setPublishTarget(null);
     } catch (err) {
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Failed to publish post.",
-      );
+      toast.error(apiErrorMessage(err, "Failed to publish post."));
     }
   }
 
@@ -292,9 +282,7 @@ function ManagePosts() {
       setDeleteTarget(null);
       refreshAfterMutation(deletedId);
     } catch (err) {
-      toast.error(
-        err instanceof ApiRequestError ? err.message : "Failed to delete post.",
-      );
+      toast.error(apiErrorMessage(err, "Failed to delete post."));
     } finally {
       setPendingId(null);
     }
@@ -305,11 +293,7 @@ function ManagePosts() {
     try {
       await openPostPreview(post, authedFetch);
     } catch (err) {
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Failed to generate preview link.",
-      );
+      toast.error(apiErrorMessage(err, "Failed to generate preview link."));
     } finally {
       setPendingId(null);
     }

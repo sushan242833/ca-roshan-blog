@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Search, UserMinus, Users } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatPostDate } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -149,9 +149,7 @@ export default function AdminSubscribersPage() {
   const stats = statsQuery.data ?? null;
   const isLoading = subscribersQuery.isPending;
   const error = subscribersQuery.isError
-    ? subscribersQuery.error instanceof ApiRequestError
-      ? subscribersQuery.error.message
-      : "Failed to load subscribers."
+    ? apiErrorMessage(subscribersQuery.error, "Failed to load subscribers.")
     : "";
 
   const selectTab = (tab: StatusTab) => {

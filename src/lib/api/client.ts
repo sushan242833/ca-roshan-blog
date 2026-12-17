@@ -37,6 +37,15 @@ export class ApiRequestError extends Error {
   }
 }
 
+/**
+ * The API's own message for an ApiRequestError, or `fallback` for anything
+ * else (network failure, a bug). For call sites that do not branch on status
+ * or code.
+ */
+export function apiErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiRequestError ? err.message : fallback;
+}
+
 function parseValidationIssues(
   details: unknown,
 ): ValidationIssue[] | undefined {

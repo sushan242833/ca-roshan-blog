@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Footer from "@/components/layout/footer";
-import { apiRequest, ApiRequestError } from "@/lib/api";
+import { apiRequest, apiErrorMessage } from "@/lib/api";
 import { CheckCircleIcon, AlertTriangleIcon } from "@/components/icons";
 
 type PageState =
@@ -62,11 +62,7 @@ function UnsubscribeContent() {
         if (!active) {
           return;
         }
-        if (err instanceof ApiRequestError) {
-          setServerMessage(err.message);
-        } else {
-          setServerMessage("Something went wrong. Please try again.");
-        }
+        setServerMessage(apiErrorMessage(err, "Something went wrong. Please try again."));
         setPageState("invalid");
       });
 
@@ -86,11 +82,7 @@ function UnsubscribeContent() {
     })
       .then(() => setPageState("success"))
       .catch((err: unknown) => {
-        if (err instanceof ApiRequestError) {
-          setServerMessage(err.message);
-        } else {
-          setServerMessage("Something went wrong. Please try again.");
-        }
+        setServerMessage(apiErrorMessage(err, "Something went wrong. Please try again."));
         setPageState("invalid");
       });
   };

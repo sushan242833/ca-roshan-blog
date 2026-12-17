@@ -33,6 +33,15 @@ export function formatPostDate(dateString: string): string {
   }).format(new Date(dateString));
 }
 
+/** "July 1, 2026": the article byline and chapter hub date. */
+export function formatLongDate(dateString: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(dateString));
+}
+
 const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 60 * 60 * 24 * 365],
   ["month", 60 * 60 * 24 * 30],
