@@ -33,6 +33,7 @@ import PublishPostDialog from "@/components/admin/publish-post-dialog";
 import FormMessage from "@/components/ui/form-message";
 import type { CategoryResponse } from "@/types/category";
 import type { TagResponse } from "@/types/tag";
+import PostStatusBadge from "@/components/admin/post-status-badge";
 import type { MediaResponse } from "@/types/media";
 import type {
   FeaturedImageResponse,
@@ -95,19 +96,6 @@ const EMPTY_FORM_VALUES: PostFormValues = {
 function isPostFormField(name: string): name is keyof PostFormValues {
   return name in EMPTY_FORM_VALUES;
 }
-
-const STATUS_LABEL: Record<PostStatus, string> = {
-  PUBLISHED: "Published",
-  DRAFT: "Draft",
-  ARCHIVED: "Archived",
-};
-
-const STATUS_BADGE_CLASS: Record<PostStatus, string> = {
-  PUBLISHED:
-    "border-brand-teal-dark/20 bg-brand-teal-dark/10 text-brand-teal-dark",
-  DRAFT: "border-[#d3e1f6] bg-[#d3e1f6] text-[#566475]",
-  ARCHIVED: "border-amber-200/70 bg-amber-50 text-amber-800",
-};
 
 const LABEL_CAPS =
   "text-[12px] font-semibold uppercase tracking-[0.1em] text-[#566475]";
@@ -882,11 +870,7 @@ export default function PostEditor({ postId }: PostEditorProps) {
               {isDirty ? "Unsaved changes" : "No unsaved changes"}
             </span>
             {post && (
-              <span
-                className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[post.status]}`}
-              >
-                {STATUS_LABEL[post.status]}
-              </span>
+              <PostStatusBadge status={post.status} />
             )}
           </div>
 

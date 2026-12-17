@@ -28,6 +28,41 @@ function Spinner() {
   );
 }
 
+// The "done" card shared by the success and already-unsubscribed states.
+function ResultCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <>
+      <div className="flex flex-1 items-center justify-center bg-gray-50 px-4 py-16">
+        <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white px-8 py-10 text-center shadow-sm">
+          {/* Muted grey — understated, not celebratory */}
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+            <CheckCircleIcon size={32} className="text-gray-500" strokeWidth={2} />
+          </div>
+          <h2 className="font-serif text-2xl font-bold text-brand-navy">{title}</h2>
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-gray-500">
+            {children}
+          </p>
+          <Link
+            href="/"
+            className="mt-7 inline-flex items-center gap-2 rounded-md border border-brand-teal px-6 py-2.5 text-sm font-semibold text-brand-teal transition-colors hover:bg-brand-teal hover:text-white"
+          >
+            <span aria-hidden="true">↩</span> Re-subscribe
+          </Link>
+          <div className="mt-4">
+            <Link
+              href="/"
+              className="text-sm text-gray-500 transition-colors hover:text-brand-navy"
+            >
+              Return to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </>
+  );
+}
+
 function UnsubscribeContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -134,74 +169,19 @@ function UnsubscribeContent() {
 
   if (pageState === "success") {
     return (
-      <>
-        <div className="flex flex-1 items-center justify-center bg-gray-50 px-4 py-16">
-          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white px-8 py-10 text-center shadow-sm">
-            {/* Muted grey — understated, not celebratory */}
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-              <CheckCircleIcon size={32} className="text-gray-500" strokeWidth={2} />
-            </div>
-            <h2 className="font-serif text-2xl font-bold text-brand-navy">
-              You Have Been Unsubscribed
-            </h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-gray-500">
-              We&apos;ve safely removed your email address from our mailing list.
-              You will no longer receive our newsletter updates.
-            </p>
-            <Link
-              href="/"
-              className="mt-7 inline-flex items-center gap-2 rounded-md border border-brand-teal px-6 py-2.5 text-sm font-semibold text-brand-teal transition-colors hover:bg-brand-teal hover:text-white"
-            >
-              <span aria-hidden="true">↩</span> Re-subscribe
-            </Link>
-            <div className="mt-4">
-              <Link
-                href="/"
-                className="text-sm text-gray-500 transition-colors hover:text-brand-navy"
-              >
-                Return to Home
-              </Link>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </>
+      <ResultCard title="You Have Been Unsubscribed">
+        We&apos;ve safely removed your email address from our mailing list.
+        You will no longer receive our newsletter updates.
+      </ResultCard>
     );
   }
 
   if (pageState === "already") {
     return (
-      <>
-        <div className="flex flex-1 items-center justify-center bg-gray-50 px-4 py-16">
-          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white px-8 py-10 text-center shadow-sm">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-              <CheckCircleIcon size={32} className="text-gray-500" strokeWidth={2} />
-            </div>
-            <h2 className="font-serif text-2xl font-bold text-brand-navy">
-              You&apos;re Already Unsubscribed
-            </h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-gray-500">
-              This email address is no longer on our mailing list, so there&apos;s
-              nothing more to do. You can re-subscribe at any time.
-            </p>
-            <Link
-              href="/"
-              className="mt-7 inline-flex items-center gap-2 rounded-md border border-brand-teal px-6 py-2.5 text-sm font-semibold text-brand-teal transition-colors hover:bg-brand-teal hover:text-white"
-            >
-              <span aria-hidden="true">↩</span> Re-subscribe
-            </Link>
-            <div className="mt-4">
-              <Link
-                href="/"
-                className="text-sm text-gray-500 transition-colors hover:text-brand-navy"
-              >
-                Return to Home
-              </Link>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </>
+      <ResultCard title="You&apos;re Already Unsubscribed">
+        This email address is no longer on our mailing list, so there&apos;s
+        nothing more to do. You can re-subscribe at any time.
+      </ResultCard>
     );
   }
 

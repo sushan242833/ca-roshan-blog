@@ -42,7 +42,9 @@ import {
 import { Input } from "@/components/ui/input";
 import DeleteEntityDialog from "@/components/admin/delete-entity-dialog";
 import PublishPostDialog from "@/components/admin/publish-post-dialog";
-import { getPageNumbers } from "@/components/blogs/pagination";
+import AdminPagination from "@/components/admin/admin-pagination";
+import PostStatusBadge from "@/components/admin/post-status-badge";
+import { useDebouncedValue } from "@/components/admin/use-debounced-value";
 import { queryKeys } from "@/lib/query-keys";
 import FormMessage from "@/components/ui/form-message";
 import type { DashboardStatsResponse } from "@/types/dashboard";
@@ -68,18 +70,6 @@ const TABS: TabDefinition[] = [
   { key: "DRAFT", label: "Drafts", count: (stats) => stats.drafts },
   { key: "ARCHIVED", label: "Archived", count: (stats) => stats.archived },
 ];
-
-const STATUS_LABEL: Record<PostStatus, string> = {
-  PUBLISHED: "Published",
-  DRAFT: "Draft",
-  ARCHIVED: "Archived",
-};
-
-const STATUS_BADGE_CLASS: Record<PostStatus, string> = {
-  PUBLISHED: "border-brand-teal/20 bg-brand-teal/10 text-brand-teal",
-  DRAFT: "border-gray-200 bg-gray-100 text-gray-600",
-  ARCHIVED: "border-amber-200 bg-amber-100 text-amber-700",
-};
 
 const EMPTY_MESSAGE: Record<StatusTab, string> = {
   ALL: "No posts yet.",
@@ -137,17 +127,17 @@ function ManagePosts() {
     );
   }, [statusTab, search, page]);
 
-  // Debounced search — skipped when the input already matches the applied
-  // search, so the initial render never resets the page from the URL.
-  useEffect(() => {
-    const next = searchInput.trim();
-    if (next === search) return;
-    const handle = setTimeout(() => {
-      setSearch(next);
+  // Debounced search: once the input settles on a new value, apply it and go
+  // back to page 1. Starts settled, so the first render keeps the URL's page.
+  const settledSearch = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS).trim();
+  const [lastSettled, setLastSettled] = useState(settledSearch);
+  if (settledSearch !== lastSettled) {
+    setLastSettled(settledSearch);
+    if (settledSearch !== search) {
+      setSearch(settledSearch);
       setPage(1);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [searchInput, search]);
+    }
+  }
 
   // The filter object is the query key, so changing tab/search/page refetches
   // automatically — no manual debounce-and-refetch wiring needed.
@@ -300,13 +290,6 @@ function ManagePosts() {
   }
 
   const isSearching = search.length > 0;
-  const totalPages = pagination?.totalPages ?? 0;
-  const rangeStart = pagination
-    ? (pagination.page - 1) * pagination.limit + 1
-    : 0;
-  const rangeEnd = pagination
-    ? Math.min(pagination.page * pagination.limit, pagination.total)
-    : 0;
 
   const newPostButton = (
     <Link
@@ -428,11 +411,7 @@ function ManagePosts() {
                           <span className="line-clamp-2">{post.title}</span>
                         </TableCell>
                         <TableCell className="px-6 py-4">
-                          <span
-                            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[post.status]}`}
-                          >
-                            {STATUS_LABEL[post.status]}
-                          </span>
+                          <PostStatusBadge status={post.status} />
                         </TableCell>
                         <TableCell className="px-6 py-4 text-sm text-gray-500">
                           {post.category?.name ?? "—"}
@@ -568,61 +547,12 @@ function ManagePosts() {
 
               {/* Pagination footer */}
               {pagination && (
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 px-6 py-4">
-                  <p className="text-sm text-gray-500">
-                    Showing {rangeStart} to {rangeEnd} of {pagination.total}{" "}
-                    results
-                  </p>
-                  {totalPages > 1 && (
-                    <nav
-                      className="flex items-center gap-1"
-                      aria-label="Pagination"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setPage(page - 1)}
-                        disabled={page === 1}
-                        className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Prev
-                      </button>
-                      {getPageNumbers(page, totalPages).map((p, index) =>
-                        p === "…" ? (
-                          <span
-                            key={`ellipsis-${index}`}
-                            className="px-2 text-sm text-gray-400"
-                            aria-hidden="true"
-                          >
-                            …
-                          </span>
-                        ) : (
-                          <button
-                            key={p}
-                            type="button"
-                            onClick={() => setPage(p)}
-                            aria-current={p === page ? "page" : undefined}
-                            aria-label={`Page ${p}`}
-                            className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
-                              p === page
-                                ? "border-brand-teal-dark bg-brand-teal-dark text-white"
-                                : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                            }`}
-                          >
-                            {p}
-                          </button>
-                        ),
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setPage(page + 1)}
-                        disabled={page === totalPages}
-                        className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Next
-                      </button>
-                    </nav>
-                  )}
-                </div>
+                <AdminPagination
+                  page={page}
+                  pagination={pagination}
+                  noun="results"
+                  onPageChange={setPage}
+                />
               )}
             </>
           )}
