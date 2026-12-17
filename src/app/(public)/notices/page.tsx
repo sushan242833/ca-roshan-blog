@@ -16,7 +16,6 @@ import {
   noticeDescription,
   noticeSharePath,
   readPublicNoticeFilters,
-  type PublicNoticeFilters,
 } from "@/lib/notices";
 import type { PublicNoticeDetail, PublicNoticeListResponse } from "@/types/notice";
 
@@ -32,13 +31,10 @@ function slugParam(params: Record<string, string | string[] | undefined>): strin
 }
 
 /** The notice named by ?n=, or null when it is not (or no longer) visible. */
-async function loadNotice(
-  slug: string,
-  filters: PublicNoticeFilters,
-): Promise<PublicNoticeDetail | null> {
+async function loadNotice(slug: string): Promise<PublicNoticeDetail | null> {
   if (!slug) return null;
   try {
-    return await fetchPublicNotice(slug, filters);
+    return await fetchPublicNotice(slug);
   } catch {
     // Not visible (404) or unreachable: the page renders without a popup.
     return null;
@@ -52,8 +48,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!FEATURES.notices) return {};
   const params = await searchParams;
-  const filters = readPublicNoticeFilters(params);
-  const notice = await loadNotice(slugParam(params), filters);
+  const notice = await loadNotice(slugParam(params));
 
   if (notice) {
     const title = `${notice.title} | Notices`;
@@ -95,7 +90,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Sear
       (value) => ({ ok: true as const, value }),
       (error: unknown) => ({ ok: false as const, error }),
     ),
-    loadNotice(slug, filters),
+    loadNotice(slug),
   ]);
 
   if (listResult.ok) {

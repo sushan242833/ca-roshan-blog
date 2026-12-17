@@ -57,7 +57,6 @@ describe("NoticeModalHost and the URL", () => {
     expect(await within(modal).findByRole("heading", { name: "Notice vat-return-deadline" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "vat-return-deadline",
-      expect.objectContaining({ sort: "released_desc" }),
       expect.objectContaining({ live: true }),
     );
   });

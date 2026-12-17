@@ -18,7 +18,6 @@ import type {
   NoticeDisplayStatus,
   NoticeFormat,
   NoticeMedia,
-  NoticeStatus,
   NoticeSummary,
   PublicNoticeDetail,
   PublicNoticeListResponse,
@@ -68,12 +67,6 @@ export const NOTICE_STATUS_PILL: Record<NoticeDisplayStatus, BadgeStyle> = {
   },
 };
 
-export const NOTICE_STATUS_LABEL: Record<NoticeStatus, string> = {
-  DRAFT: "Draft",
-  PUBLISHED: "Published",
-  ARCHIVED: "Archived",
-};
-
 export const NOTICE_FORMAT_FILTERS: { value: "" | Lowercase<NoticeFormat>; label: string }[] =
   [
     { value: "", label: "All types" },
@@ -118,30 +111,19 @@ export const PUBLIC_NOTICE_API = {
   detail: (slug: string) => `/v1/notices/${encodeURIComponent(slug)}`,
 } as const;
 
-export type NoticeSort = "released_desc" | "released_asc" | "posted_desc";
-export type NoticeFormatFilter = "" | Lowercase<NoticeFormat>;
-
-export const DEFAULT_NOTICE_SORT: NoticeSort = "released_desc";
+// The order the public list and the popup's previous/next always use. Sent
+// explicitly rather than relying on the API's default.
+const PUBLIC_NOTICE_SORT = "released_desc";
 
 /**
  * What the public list asks the API for. The page has no filter controls, so
- * only `page` comes from the URL; the rest stay at their defaults.
+ * only `page` comes from the URL.
  */
 export interface PublicNoticeFilters {
-  search: string;
-  authority: string;
-  format: NoticeFormatFilter;
-  sort: NoticeSort;
   page: number;
 }
 
-export const EMPTY_PUBLIC_NOTICE_FILTERS: PublicNoticeFilters = {
-  search: "",
-  authority: "",
-  format: "",
-  sort: DEFAULT_NOTICE_SORT,
-  page: 1,
-};
+export const EMPTY_PUBLIC_NOTICE_FILTERS: PublicNoticeFilters = { page: 1 };
 
 type ParamSource =
   | URLSearchParams
@@ -160,22 +142,8 @@ function readParam(source: ParamSource, key: string): string {
  */
 export function readPublicNoticeFilters(source: ParamSource): PublicNoticeFilters {
   return {
-    ...EMPTY_PUBLIC_NOTICE_FILTERS,
     page: Math.max(1, parseInt(readParam(source, "page") || "1", 10) || 1),
   };
-}
-
-/** The URL parameters for these filters, leaving out defaults. */
-export function noticeFilterParams(
-  filters: Partial<PublicNoticeFilters>,
-): URLSearchParams {
-  const params = new URLSearchParams();
-  if (filters.search) params.set("search", filters.search);
-  if (filters.authority) params.set("authority", filters.authority);
-  if (filters.format) params.set("format", filters.format);
-  if (filters.sort && filters.sort !== DEFAULT_NOTICE_SORT) params.set("sort", filters.sort);
-  if (filters.page && filters.page > 1) params.set("page", String(filters.page));
-  return params;
 }
 
 /** The public link that opens a notice, as an absolute URL for sharing. */
@@ -184,19 +152,15 @@ export function noticeShareUrl(siteUrl: string, slug: string): string {
 }
 
 function listQuery(filters: PublicNoticeFilters, limit: number): string {
-  const params = noticeFilterParams({ ...filters, page: 1 });
-  params.set("sort", filters.sort);
-  params.set("page", String(filters.page));
-  params.set("limit", String(limit));
-  return params.toString();
+  return new URLSearchParams({
+    sort: PUBLIC_NOTICE_SORT,
+    page: String(filters.page),
+    limit: String(limit),
+  }).toString();
 }
 
-/** The filters prev/next walk through: everything except the page. */
-function detailQuery(filters: PublicNoticeFilters): string {
-  const params = noticeFilterParams({ ...filters, page: 1 });
-  params.set("sort", filters.sort);
-  return params.toString();
-}
+/** Previous/next walk the whole list in the same order, whatever the page. */
+const DETAIL_QUERY = new URLSearchParams({ sort: PUBLIC_NOTICE_SORT }).toString();
 
 const CACHED: ApiRequestOptions = {
   next: { revalidate: NOTICES_REVALIDATE_SECONDS, tags: ["notices"] },
@@ -219,9 +183,8 @@ function withDisplayTitle<T extends { title: string }>(notice: T): T {
 }
 
 /**
- * Server fetch of one page of the public list. A search is never cached (the
- * terms are unbounded, as on /blogs); everything else is reused for 5 minutes
- * and purged at once by the admin's "notices" revalidation.
+ * Server fetch of one page of the public list. Reused for 5 minutes and purged
+ * at once by the admin's "notices" revalidation.
  */
 export async function fetchPublicNotices(
   filters: PublicNoticeFilters,
@@ -229,7 +192,7 @@ export async function fetchPublicNotices(
 ): Promise<PublicNoticeListResponse> {
   const data = await apiRequest<PublicNoticeListResponse>(
     `${PUBLIC_NOTICE_API.list}?${listQuery(filters, limit)}`,
-    filters.search ? UNCACHED : CACHED,
+    CACHED,
   );
   return {
     ...data,
@@ -239,17 +202,16 @@ export async function fetchPublicNotices(
 }
 
 /**
- * One notice with its neighbours in the given filtered order. `live` skips
+ * One notice with its previous/next neighbours in list order. `live` skips
  * the cache (the popup, opened by a click); the server render of a deep link
  * uses the 5-minute cache.
  */
 export async function fetchPublicNotice(
   slug: string,
-  filters: PublicNoticeFilters,
   options: { live?: boolean; signal?: AbortSignal } = {},
 ): Promise<PublicNoticeDetail> {
   const notice = await apiRequest<PublicNoticeDetail>(
-    `${PUBLIC_NOTICE_API.detail(slug)}?${detailQuery(filters)}`,
+    `${PUBLIC_NOTICE_API.detail(slug)}?${DETAIL_QUERY}`,
     options.live ? { ...UNCACHED, signal: options.signal } : CACHED,
   );
   return withDisplayTitle(notice);

@@ -9,8 +9,9 @@ import { CheckCircle2, ChevronDown, FilePen, Megaphone, Pin, Plus, Search } from
 import FormMessage from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/components/providers/auth-provider";
-import { getPageNumbers } from "@/components/blogs/pagination";
-import { ApiRequestError } from "@/lib/api";
+import AdminPagination from "@/components/admin/admin-pagination";
+import { useDebouncedValue } from "@/components/admin/use-debounced-value";
+import { apiErrorMessage } from "@/lib/api";
 import {
   ADMIN_NOTICES_PER_PAGE,
   MIN_SEARCH_LENGTH,
@@ -114,14 +115,17 @@ function NoticesManagerInner() {
   }, [filters]);
 
   // Debounced search; under MIN_SEARCH_LENGTH characters means "no search".
-  useEffect(() => {
-    const next = appliedSearch(searchInput);
-    if (next === filters.search) return;
-    const handle = setTimeout(() => {
-      setFilters((current) => ({ ...current, search: next, page: 1 }));
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [searchInput, filters.search]);
+  // Compared with the last settled value, not the applied search, so clearing
+  // the filters (which resets both at once) is not undone when the old input
+  // settles.
+  const settledSearch = appliedSearch(useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS));
+  const [lastSettled, setLastSettled] = useState(settledSearch);
+  if (settledSearch !== lastSettled) {
+    setLastSettled(settledSearch);
+    if (settledSearch !== filters.search) {
+      setFilters((current) => ({ ...current, search: settledSearch, page: 1 }));
+    }
+  }
 
   const listQuery = useQuery({
     queryKey: queryKeys.notices(filters),
@@ -142,9 +146,7 @@ function NoticesManagerInner() {
   const pagination = listQuery.data?.pagination ?? null;
   const authorities = authoritiesQuery.data ?? [];
   const error = listQuery.isError
-    ? listQuery.error instanceof ApiRequestError
-      ? listQuery.error.message
-      : "Failed to load notices."
+    ? apiErrorMessage(listQuery.error, "Failed to load notices.")
     : "";
 
   // Deleting the last row of the last page: step back to a page with rows.
@@ -183,7 +185,7 @@ function NoticesManagerInner() {
       await action();
       toast.success(success);
     } catch (err) {
-      toast.error(err instanceof ApiRequestError ? err.message : failure);
+      toast.error(apiErrorMessage(err, failure));
     } finally {
       setPendingId(null);
     }
@@ -203,7 +205,7 @@ function NoticesManagerInner() {
       if (details) {
         setPinLimit({ notice, details, attempt: 0 });
       } else {
-        toast.error(err instanceof ApiRequestError ? err.message : "Failed to pin notice.");
+        toast.error(apiErrorMessage(err, "Failed to pin notice."));
       }
     } finally {
       setPendingId(null);
@@ -221,14 +223,11 @@ function NoticesManagerInner() {
       if (details) {
         setPinLimit({ ...pinLimit, details, attempt: pinLimit.attempt + 1 });
       } else {
-        toast.error(err instanceof ApiRequestError ? err.message : "Failed to pin notice.");
+        toast.error(apiErrorMessage(err, "Failed to pin notice."));
       }
     }
   }
 
-  const totalPages = pagination?.totalPages ?? 0;
-  const rangeStart = pagination ? (pagination.page - 1) * pagination.limit + 1 : 0;
-  const rangeEnd = pagination ? Math.min(pagination.page * pagination.limit, pagination.total) : 0;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 md:pb-8">
@@ -404,53 +403,14 @@ function NoticesManagerInner() {
                   />
 
                   {pagination && (
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 px-4 py-4 sm:px-6">
-                      <p className="text-sm tabular-nums text-gray-500">
-                        Showing {rangeStart} to {rangeEnd} of {pagination.total} notices
-                      </p>
-                      {totalPages > 1 && (
-                        <nav className="flex items-center gap-1" aria-label="Pagination">
-                          <button
-                            type="button"
-                            onClick={() => setFilters((c) => ({ ...c, page: c.page - 1 }))}
-                            disabled={filters.page === 1}
-                            className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            Prev
-                          </button>
-                          {getPageNumbers(filters.page, totalPages).map((p, index) =>
-                            p === "…" ? (
-                              <span key={`ellipsis-${index}`} className="px-2 text-sm text-gray-400" aria-hidden="true">
-                                …
-                              </span>
-                            ) : (
-                              <button
-                                key={p}
-                                type="button"
-                                onClick={() => setFilters((c) => ({ ...c, page: p }))}
-                                aria-current={p === filters.page ? "page" : undefined}
-                                aria-label={`Page ${p}`}
-                                className={`rounded-md border px-3 py-1.5 text-sm font-medium tabular-nums transition-colors ${
-                                  p === filters.page
-                                    ? "border-brand-teal-dark bg-brand-teal-dark text-white"
-                                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                                }`}
-                              >
-                                {p}
-                              </button>
-                            ),
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setFilters((c) => ({ ...c, page: c.page + 1 }))}
-                            disabled={filters.page === totalPages}
-                            className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            Next
-                          </button>
-                        </nav>
-                      )}
-                    </div>
+                    <AdminPagination
+                      page={filters.page}
+                      pagination={pagination}
+                      noun="notices"
+                      onPageChange={(page) => setFilters((c) => ({ ...c, page }))}
+                      paddingClassName="px-4 py-4 sm:px-6"
+                      tabularNums
+                    />
                   )}
                 </>
               )}
@@ -481,7 +441,7 @@ function NoticesManagerInner() {
               toast.success("Notice deleted");
               setDeleteTarget(null);
             } catch (err) {
-              toast.error(err instanceof ApiRequestError ? err.message : "Failed to delete notice.");
+              toast.error(apiErrorMessage(err, "Failed to delete notice."));
             }
           }}
           onArchive={async () => {
@@ -490,7 +450,7 @@ function NoticesManagerInner() {
               toast.success("Notice archived");
               setDeleteTarget(null);
             } catch (err) {
-              toast.error(err instanceof ApiRequestError ? err.message : "Failed to archive notice.");
+              toast.error(apiErrorMessage(err, "Failed to archive notice."));
             }
           }}
         />

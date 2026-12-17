@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, CheckCircle2, PenLine, Users } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatRelativeTime } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -14,19 +14,8 @@ import {
   ADMIN_DASHBOARD_ACTIVITY_DISPLAY_LIMIT,
 } from "@/lib/constants";
 import type { DashboardStatsResponse } from "@/types/dashboard";
-import type { PaginatedResponse, PostStatus, PostSummaryResponse } from "@/types/post";
-
-const STATUS_LABEL: Record<PostStatus, string> = {
-  PUBLISHED: "Published",
-  DRAFT: "Draft",
-  ARCHIVED: "Archived",
-};
-
-const STATUS_BADGE_CLASS: Record<PostStatus, string> = {
-  PUBLISHED: "bg-brand-teal/10 text-brand-teal",
-  DRAFT: "bg-amber-100 text-amber-700",
-  ARCHIVED: "bg-gray-100 text-gray-500",
-};
+import type { PaginatedResponse, PostSummaryResponse } from "@/types/post";
+import PostStatusBadge from "@/components/admin/post-status-badge";
 
 interface StatCard {
   label: string;
@@ -65,9 +54,7 @@ export default function AdminDashboardPage() {
   const isLoading = statsQuery.isPending || recentQuery.isPending;
   const errorSource = statsQuery.error ?? recentQuery.error;
   const error = errorSource
-    ? errorSource instanceof ApiRequestError
-      ? errorSource.message
-      : "Failed to load dashboard data."
+    ? apiErrorMessage(errorSource, "Failed to load dashboard data.")
     : "";
 
   const statCards: StatCard[] = stats
@@ -164,11 +151,7 @@ export default function AdminDashboardPage() {
                         Last edited {formatRelativeTime(post.updatedAt)}
                       </p>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[post.status]}`}
-                    >
-                      {STATUS_LABEL[post.status]}
-                    </span>
+                    <PostStatusBadge status={post.status} className="shrink-0" />
                   </li>
                 ))}
               </ul>

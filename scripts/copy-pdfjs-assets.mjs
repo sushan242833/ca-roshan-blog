@@ -5,7 +5,7 @@
 // install, which keeps the files in step with the installed pdfjs-dist; the
 // output folder is gitignored.
 //
-// The legacy build is used (see PDFJS_BUILD in src/lib/pdfjs-config.ts): the
+// The legacy build is used (see the pdfjs-dist alias in next.config.ts): the
 // modern build relies on JavaScript features only the newest browsers have.
 
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";

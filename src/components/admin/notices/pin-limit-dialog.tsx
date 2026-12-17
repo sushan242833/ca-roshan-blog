@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { NOTICE_PIN_LIMIT } from "@/lib/constants";
 import { formatAdDate } from "@/lib/nepali-date";
 import type { PinLimitDetail } from "@/types/notice";
@@ -63,7 +63,7 @@ export default function PinLimitDialog({
       await onUnpin(id);
       setRemaining((current) => current.filter((notice) => notice.id !== id));
     } catch (err) {
-      toast.error(err instanceof ApiRequestError ? err.message : "Failed to unpin notice.");
+      toast.error(apiErrorMessage(err, "Failed to unpin notice."));
     } finally {
       setUnpinningId(null);
     }

@@ -36,8 +36,7 @@ export interface AuthStoreState {
    * state/cookie. Local state is cleared even if the server call fails; the
    * user is then told to sign out again when online.
    * Navigation to /login is intentionally NOT done here — the useAuth() hook
-   * wraps this to redirect, keeping the store free of router coupling exactly
-   * where the old provider used it.
+   * wraps this to redirect, keeping the store free of router coupling.
    */
   logout: () => Promise<void>;
   /**
@@ -90,8 +89,7 @@ export function getTokenExpiryMs(token: string): number | null {
 }
 
 // In-flight refresh shared by concurrent 401s (single-flight). Module-scoped
-// so it lives outside React state and never triggers a re-render — the direct
-// port of the old provider's refreshPromiseRef.
+// so it lives outside React state and never triggers a re-render.
 let refreshPromise: Promise<string | null> | null = null;
 
 export const useAuthStore = create<AuthStoreState>((set, get) => ({
@@ -99,8 +97,8 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   accessToken: null,
   isLoading: true,
 
-  // Access token is state now; get().accessToken reads the current value
-  // synchronously, replacing the old accessTokenRef mirror.
+  // get().accessToken reads the current token synchronously, so callbacks
+  // never see a stale value from an earlier render.
   applyAccessToken: (token) => set({ accessToken: token }),
 
   setAdmin: (admin) => set({ admin }),

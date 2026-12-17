@@ -23,7 +23,7 @@ import FormMessage from "@/components/ui/form-message";
 import RichTextEditor from "@/components/admin/rich-text-editor";
 import { useUnsavedChangesGuard } from "@/components/admin/use-unsaved-changes-guard";
 import { useAuth } from "@/components/providers/auth-provider";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import {
   MAX_NOTICE_REFERENCE_NO_LENGTH,
   MAX_NOTICE_SUMMARY_LENGTH,
@@ -472,7 +472,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
       <div className="mx-auto max-w-3xl px-6 py-16 text-center">
         <FormMessage
           type="error"
-          message={loadError instanceof ApiRequestError ? loadError.message : "Failed to load the notice."}
+          message={apiErrorMessage(loadError, "Failed to load the notice.")}
         />
         <Link
           href="/admin/notices"
