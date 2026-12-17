@@ -117,8 +117,6 @@ export interface NoticeCreatePayload {
   attachmentMediaIds: string[];
 }
 
-export type NoticeUpdatePayload = Partial<NoticeCreatePayload>;
-
 export interface NoticeAuthorityPayload {
   name: string;
   shortName: string;

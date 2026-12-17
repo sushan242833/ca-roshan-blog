@@ -41,6 +41,10 @@ function slugifyHeading(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+// Heading detection and the stripTags / decodeEntities text extraction mirror
+// backend/src/utils/chapter-split.ts, so a post's table of contents and its
+// chapters see the same headings with the same text. Keep them in sync. Ids
+// are generated separately on each side.
 function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, "");
 }

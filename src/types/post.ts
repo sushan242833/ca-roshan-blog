@@ -1,3 +1,5 @@
+// Post API response shapes, mirroring backend/src/dto/post-response.dto.ts;
+// update both when a response changes.
 export type PostStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export interface TaxonomyResponse {

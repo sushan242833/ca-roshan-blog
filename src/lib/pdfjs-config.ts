@@ -1,5 +1,3 @@
-export const PDFJS_BUILD = "legacy" as const;
-
 export const PDFJS_BASE = "/pdfjs/";
 export const PDFJS_WORKER_SRC = `${PDFJS_BASE}pdf.worker.min.mjs`;
 

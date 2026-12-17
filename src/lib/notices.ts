@@ -18,7 +18,6 @@ import type {
   NoticeDisplayStatus,
   NoticeFormat,
   NoticeMedia,
-  NoticeStatus,
   NoticeSummary,
   PublicNoticeDetail,
   PublicNoticeListResponse,
@@ -66,12 +65,6 @@ export const NOTICE_STATUS_PILL: Record<NoticeDisplayStatus, BadgeStyle> = {
     label: "Archived",
     className: "border-slate-200 bg-slate-100 text-slate-600",
   },
-};
-
-export const NOTICE_STATUS_LABEL: Record<NoticeStatus, string> = {
-  DRAFT: "Draft",
-  PUBLISHED: "Published",
-  ARCHIVED: "Archived",
 };
 
 export const NOTICE_FORMAT_FILTERS: { value: "" | Lowercase<NoticeFormat>; label: string }[] =
