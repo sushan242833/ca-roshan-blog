@@ -25,6 +25,8 @@ import { useUnsavedChangesGuard } from "@/components/admin/use-unsaved-changes-g
 import { useAuth } from "@/components/providers/auth-provider";
 import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import {
+  MAX_META_DESCRIPTION_LENGTH,
+  MAX_META_TITLE_LENGTH,
   MAX_NOTICE_REFERENCE_NO_LENGTH,
   MAX_NOTICE_SUMMARY_LENGTH,
   MAX_NOTICE_TITLE_LENGTH,
@@ -232,6 +234,8 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
   const format = useWatch({ control, name: "format" });
   const title = useWatch({ control, name: "title" });
   const summary = useWatch({ control, name: "summary" });
+  const metaTitle = useWatch({ control, name: "metaTitle" });
+  const metaDescription = useWatch({ control, name: "metaDescription" });
   const status = useWatch({ control, name: "status" });
   const postedAt = useWatch({ control, name: "postedAt" });
   const isPinned = useWatch({ control, name: "isPinned" });
@@ -590,7 +594,6 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
               id="notice-title"
               rows={1}
               maxLength={MAX_NOTICE_TITLE_LENGTH}
-              placeholder="e.g. Extension of deadline for filing income tax returns"
               {...titleField}
               ref={(element) => {
                 titleField.ref(element);
@@ -717,6 +720,54 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
                 )}
                 <span className="mt-1.5 text-[12px] tabular-nums text-[#566475]">
                   {summary.length}/{MAX_NOTICE_SUMMARY_LENGTH}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-gray-100 pt-5">
+              <label htmlFor="notice-meta-title" className={LABEL}>
+                Meta title <span className="font-normal text-[#566475]">(optional)</span>
+              </label>
+              <input
+                id="notice-meta-title"
+                type="text"
+                maxLength={MAX_META_TITLE_LENGTH}
+                placeholder={title.trim() ? `${title.trim()} | Notices` : undefined}
+                {...register("metaTitle")}
+                className={`${INPUT} mt-2`}
+              />
+              <div className="flex justify-between gap-4">
+                {errors.metaTitle ? (
+                  <p className={ERROR}>{errors.metaTitle.message}</p>
+                ) : (
+                  <p className={HELP}>For search engines and link previews. Leave blank to use the notice title.</p>
+                )}
+                <span className="mt-1.5 text-[12px] tabular-nums text-[#566475]">
+                  {metaTitle.length}/{MAX_META_TITLE_LENGTH}
+                </span>
+              </div>
+
+              <label htmlFor="notice-meta-description" className={`${LABEL} mt-5`}>
+                Meta description <span className="font-normal text-[#566475]">(optional)</span>
+              </label>
+              <textarea
+                id="notice-meta-description"
+                rows={2}
+                maxLength={MAX_META_DESCRIPTION_LENGTH}
+                placeholder={summary.trim() || undefined}
+                {...register("metaDescription")}
+                className={`${INPUT} mt-2`}
+              />
+              <div className="flex justify-between gap-4">
+                {errors.metaDescription ? (
+                  <p className={ERROR}>{errors.metaDescription.message}</p>
+                ) : (
+                  <p className={HELP}>
+                    Leave blank to use the summary, or the release date and authority when there is none.
+                  </p>
+                )}
+                <span className="mt-1.5 text-[12px] tabular-nums text-[#566475]">
+                  {metaDescription.length}/{MAX_META_DESCRIPTION_LENGTH}
                 </span>
               </div>
             </div>

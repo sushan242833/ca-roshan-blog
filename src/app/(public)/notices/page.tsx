@@ -51,8 +51,9 @@ export async function generateMetadata({
   const notice = await loadNotice(slugParam(params));
 
   if (notice) {
-    const title = `${notice.title} | Notices`;
-    const description = noticeDescription(notice);
+    // The admin's SEO overrides win; blank ones fall back.
+    const title = notice.metaTitle || `${notice.title} | Notices`;
+    const description = notice.metaDescription || noticeDescription(notice);
     const url = noticeSharePath(notice.slug);
     return {
       title,

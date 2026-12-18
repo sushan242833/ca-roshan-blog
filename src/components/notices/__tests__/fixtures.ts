@@ -50,6 +50,8 @@ export function modalNotice(overrides: Partial<ModalNotice> = {}): ModalNotice {
   return {
     ...summary(),
     content: null,
+    metaTitle: null,
+    metaDescription: null,
     media: {
       id: "m1",
       url: "https://res.cloudinary.com/demo/raw/upload/v12/notices/vat.pdf",

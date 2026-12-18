@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   ALLOWED_DOCUMENT_TYPES,
   ALLOWED_IMAGE_TYPES,
+  MAX_META_DESCRIPTION_LENGTH,
+  MAX_META_TITLE_LENGTH,
   MAX_NOTICE_ATTACHMENTS,
   MAX_NOTICE_REFERENCE_NO_LENGTH,
   MAX_NOTICE_SUMMARY_LENGTH,
@@ -100,6 +102,15 @@ export function buildNoticeFormSchema(
       summary: z
         .string()
         .max(MAX_NOTICE_SUMMARY_LENGTH, `Summary must be at most ${MAX_NOTICE_SUMMARY_LENGTH} characters.`),
+      metaTitle: z
+        .string()
+        .max(MAX_META_TITLE_LENGTH, `Meta title must be at most ${MAX_META_TITLE_LENGTH} characters.`),
+      metaDescription: z
+        .string()
+        .max(
+          MAX_META_DESCRIPTION_LENGTH,
+          `Meta description must be at most ${MAX_META_DESCRIPTION_LENGTH} characters.`,
+        ),
       authorityId: z.string().min(1, "Choose the issuing authority."),
       referenceNo: z
         .string()
@@ -210,6 +221,8 @@ export const EMPTY_NOTICE_FORM_VALUES: NoticeFormValues = {
   content: "",
   attachments: [],
   summary: "",
+  metaTitle: "",
+  metaDescription: "",
   authorityId: "",
   referenceNo: "",
   releasedOn: "",
@@ -249,6 +262,8 @@ export function formValuesFromNotice(notice: AdminNoticeDetail): NoticeFormValue
     content: notice.content ?? "",
     attachments: notice.attachments.map(toMedia),
     summary: notice.summary ?? "",
+    metaTitle: notice.metaTitle ?? "",
+    metaDescription: notice.metaDescription ?? "",
     authorityId: notice.authority?.id ?? "",
     referenceNo: notice.referenceNo ?? "",
     releasedOn: notice.releasedOn,
@@ -279,6 +294,9 @@ export function buildNoticePayload(
     mediaId: isText ? null : (values.media?.id ?? null),
     content: isText ? values.content : null,
     summary: summary || null,
+    // Blank means "use the fallback", worked out when the page renders.
+    metaTitle: values.metaTitle.trim() || null,
+    metaDescription: values.metaDescription.trim() || null,
     authorityId: values.authorityId,
     referenceNo: referenceNo || null,
     releasedOn: values.releasedOn,
@@ -313,6 +331,8 @@ export function previewNoticeFromValues(
     title: capitalizeFirstLetter(values.title.trim()) || "Untitled notice",
     format: values.format,
     summary: summary || null,
+    metaTitle: values.metaTitle.trim() || null,
+    metaDescription: values.metaDescription.trim() || null,
     referenceNo: referenceNo || null,
     releasedOn: values.releasedOn,
     postedAt: values.postedAt ? kathmanduInputToIso(values.postedAt) : null,
