@@ -1,19 +1,29 @@
 import JSZip from "jszip";
 import {
-  DOCUMENT_PATH,
-  STYLES_PATH,
-  W_NS,
-  declareCharacterStyles,
-  parseXml,
-  serializeXml,
-} from "@/lib/word-docx-xml";
-import {
   TEXT_AMBER,
   TEXT_BLUE,
   TEXT_BROWN,
   TEXT_PINK,
   TEXT_RED,
 } from "@/lib/editor-palette";
+
+// Carries Word's colours through the import onto the editor's fixed palette.
+//
+// Mammoth reads a run's highlight (w:highlight) but NEVER reads its font colour
+// (w:color) — see readRunProperties in mammoth/lib/docx/body-reader.js — so no
+// style map or transformDocument hook can see red/blue text. The workaround is
+// to rewrite the .docx before conversion: every coloured run gets a named
+// character style, which mammoth DOES read, and a style map turns that style
+// into a span the post-conversion pass paints with the palette value.
+//
+// Word's own colours are deliberately not preserved verbatim. Authors pick from
+// Word's palette, so recognisable matches are normalised onto the fixed toolbar
+// palette. Word highlights import as pink text because the editor no longer has
+// a highlight control.
+
+const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const DOCUMENT_PATH = "word/document.xml";
+const STYLES_PATH = "word/styles.xml";
 
 export type ImportedTextColor = "red" | "blue" | "brown" | "amber" | "pink";
 
@@ -197,7 +207,11 @@ function patchRunStyles(xml: string): { xml: string; changed: boolean } {
     }
 
     const runStyle = doc.createElementNS(W_NS, "w:rStyle");
-    runStyle.setAttributeNS(W_NS, "w:val", TEXT_COLOR_IMPORTS[kind].styleId);
+    runStyle.setAttributeNS(
+      W_NS,
+      "w:val",
+      TEXT_COLOR_IMPORTS[kind].styleId,
+    );
     // The OOXML schema requires w:rStyle to be the first child of w:rPr.
     runProps.insertBefore(runStyle, runProps.firstChild);
     changed = true;
@@ -207,10 +221,42 @@ function patchRunStyles(xml: string): { xml: string; changed: boolean } {
 }
 
 function declareRunStyles(xml: string): string {
-  return declareCharacterStyles(
-    xml,
-    IMPORTED_COLOR_ORDER.map((kind) => TEXT_COLOR_IMPORTS[kind]),
+  const doc = parseXml(xml);
+  const root = doc?.documentElement;
+  if (!doc || !root) {
+    return xml;
+  }
+
+  const existing = new Set(
+    Array.from(doc.getElementsByTagName("w:style")).map((style) =>
+      style.getAttribute("w:styleId"),
+    ),
   );
+
+  for (const kind of IMPORTED_COLOR_ORDER) {
+    const { styleId, name } = TEXT_COLOR_IMPORTS[kind];
+    if (existing.has(styleId)) {
+      continue;
+    }
+    const style = doc.createElementNS(W_NS, "w:style");
+    style.setAttributeNS(W_NS, "w:type", "character");
+    style.setAttributeNS(W_NS, "w:styleId", styleId);
+    const nameElement = doc.createElementNS(W_NS, "w:name");
+    nameElement.setAttributeNS(W_NS, "w:val", name);
+    style.appendChild(nameElement);
+    root.appendChild(style);
+  }
+
+  return serializeXml(doc);
+}
+
+function parseXml(xml: string): Document | null {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  return doc.getElementsByTagName("parsererror").length > 0 ? null : doc;
+}
+
+function serializeXml(doc: Document): string {
+  return new XMLSerializer().serializeToString(doc);
 }
 
 // Turns the marker spans and mammoth's bare <mark> elements into the same

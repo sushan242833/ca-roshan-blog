@@ -17,11 +17,7 @@ const CLOUDINARY_HOST = "res.cloudinary.com";
 // f_auto  → WebP/AVIF chosen from the request's Accept header
 // q_auto  → quality picked per image instead of a fixed number
 // w_1200  → cap delivery at the widest the article column is ever rendered
-const DEFAULT_DELIVERY_WIDTH = 1200;
-
-function deliveryTransforms(width: number): string[] {
-  return ["f_auto", "q_auto", `w_${width}`];
-}
+const DELIVERY_TRANSFORMS = ["f_auto", "q_auto", "w_1200"];
 
 // A transformation component is a short lowercase key, an underscore, then a
 // value: f_auto, w_1200, c_fill, e_blur:300.
@@ -54,29 +50,33 @@ function isTransformSegment(segment: string): boolean {
 
 // Whoever wrote the URL wins: an author who already asked for w_800 or f_webp
 // keeps it, and only the keys they did not specify are added.
-function mergeTransforms(existing: string, transforms: string[]): string {
+function mergeTransforms(existing: string): string {
   const present = new Set(existing.split(",").map(keyOf));
-  const missing = transforms.filter(
+  const missing = DELIVERY_TRANSFORMS.filter(
     (transform) => !present.has(keyOf(transform)),
   );
   return missing.length > 0 ? [...missing, existing].join(",") : existing;
 }
 
 /**
- * Adds transformation components to a Cloudinary image/upload URL, keeping
- * any the URL already has. Anything else is returned unchanged (null).
+ * Injects f_auto,q_auto,w_1200 into a Cloudinary image delivery URL.
+ *
+ * Non-Cloudinary URLs, relative paths, and delivery types other than
+ * image/upload pass through untouched. URLs that already carry a transformation
+ * segment keep it, gaining only the keys they are missing — so calling this
+ * twice on the same URL is a no-op.
  */
-function withCloudinaryTransforms(src: string, transforms: string[]): string | null {
+export function optimizeCloudinaryUrl(src: string): string {
   let url: URL;
   try {
     url = new URL(src);
   } catch {
     // Relative or malformed: not a Cloudinary delivery URL.
-    return null;
+    return src;
   }
 
   if (url.hostname !== CLOUDINARY_HOST) {
-    return null;
+    return src;
   }
 
   // .../<resource_type>/upload/... — only image/upload is rewritten, leaving
@@ -86,46 +86,20 @@ function withCloudinaryTransforms(src: string, transforms: string[]): string | n
     (segment, i) => segment === "upload" && segments[i - 1] === "image",
   );
   if (uploadIndex === -1 || uploadIndex === segments.length - 1) {
-    return null;
+    return src;
   }
 
   const next = segments[uploadIndex + 1];
   // The public ID is always last, so a transformation segment never is — that
   // rules out rewriting a bare "/upload/photo.png".
   if (uploadIndex + 1 < segments.length - 1 && isTransformSegment(next)) {
-    segments[uploadIndex + 1] = mergeTransforms(next, transforms);
+    segments[uploadIndex + 1] = mergeTransforms(next);
   } else {
-    segments.splice(uploadIndex + 1, 0, transforms.join(","));
+    segments.splice(uploadIndex + 1, 0, DELIVERY_TRANSFORMS.join(","));
   }
 
   url.pathname = segments.join("/");
   return url.toString();
-}
-
-/**
- * Injects f_auto,q_auto,w_<width> (1200 by default) into a Cloudinary image
- * delivery URL.
- *
- * Non-Cloudinary URLs, relative paths, and delivery types other than
- * image/upload pass through untouched. URLs that already carry a transformation
- * segment keep it, gaining only the keys they are missing — so calling this
- * twice on the same URL is a no-op.
- */
-export function optimizeCloudinaryUrl(
-  src: string,
-  width: number = DEFAULT_DELIVERY_WIDTH,
-): string {
-  return withCloudinaryTransforms(src, deliveryTransforms(width)) ?? src;
-}
-
-/**
- * The original Cloudinary image, delivered with fl_attachment so the browser
- * saves it instead of showing it. A cross-origin link ignores the download
- * attribute, so this flag is the only way to make "Download" download. Other
- * URLs are returned unchanged.
- */
-export function cloudinaryAttachmentUrl(src: string): string {
-  return withCloudinaryTransforms(src, ["fl_attachment"]) ?? src;
 }
 
 const IMG_TAG_RE = /<img\b([^>]*?)\/?>/gi;

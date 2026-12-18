@@ -1,6 +1,5 @@
 import JSZip from "jszip";
 import { WORD_NUMBERED_LIST_CLASS } from "@/lib/constants";
-import { DOCUMENT_PATH, W_NS, XML_NS, parseXml, serializeXml } from "@/lib/word-docx-xml";
 
 // Carries Word's own list numbering through the import.
 //
@@ -27,7 +26,10 @@ import { DOCUMENT_PATH, W_NS, XML_NS, parseXml, serializeXml } from "@/lib/word-
 //
 // Bulleted lists are left completely alone: mammoth's <ul> is already right.
 
+const DOCUMENT_PATH = "word/document.xml";
 const NUMBERING_PATH = "word/numbering.xml";
+const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const XML_NS = "http://www.w3.org/XML/1998/namespace";
 
 // Formats that render no marker at all, so the paragraph is left untouched.
 const UNMARKED_FORMATS = new Set(["bullet", "none"]);
@@ -295,6 +297,15 @@ function rewriteDocument(
   }
 
   return { xml: serializeXml(doc), changed };
+}
+
+function parseXml(xml: string): Document | null {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  return doc.getElementsByTagName("parsererror").length > 0 ? null : doc;
+}
+
+function serializeXml(doc: Document): string {
+  return new XMLSerializer().serializeToString(doc);
 }
 
 /**
