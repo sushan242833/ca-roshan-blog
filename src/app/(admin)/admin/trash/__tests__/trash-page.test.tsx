@@ -63,9 +63,11 @@ function page(items: unknown[]) {
   };
 }
 
-function stubApi() {
+const SECOND_POST = { ...TRASHED_POST, id: "post-2", title: "Draft checklist", slug: "draft-checklist" };
+
+function stubApi(initialPosts: { id: string }[] = [TRASHED_POST]) {
   const calls: string[] = [];
-  let posts: unknown[] = [TRASHED_POST];
+  let posts = [...initialPosts];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://api.test");
     const method = init?.method ?? "GET";
@@ -81,13 +83,12 @@ function stubApi() {
     calls.push(`${method} ${url.pathname.replace(/^.*\/v1/, "/v1")}`);
     if (url.pathname.endsWith("/v1/posts/admin/trash")) return success(page(posts));
     if (url.pathname.endsWith("/v1/admin/notices/trash")) return success(page(TRASHED_NOTICES));
-    if (url.pathname.endsWith("/v1/posts/post-1/restore") && method === "POST") {
-      posts = [];
-      return success({ id: "post-1" });
-    }
-    if (url.pathname.endsWith("/v1/posts/post-1/permanent") && method === "DELETE") {
-      posts = [];
-      return success(undefined);
+    const postAction = url.pathname.match(/\/v1\/posts\/([^/]+)\/(restore|permanent)$/);
+    if (postAction) {
+      const [, id, action] = postAction;
+      if ((action === "restore") !== (method === "POST")) throw new Error("wrong method");
+      posts = posts.filter((post) => post.id !== id);
+      return success(action === "restore" ? { id } : undefined);
     }
     throw new Error(`Unexpected fetch to "${method} ${url.pathname}" in test.`);
   });
@@ -150,6 +151,47 @@ describe("Admin Trash page", () => {
 
     await waitFor(() => expect(calls).toContain("DELETE /v1/posts/post-1/permanent"));
     expect(await screen.findByText("No deleted posts.")).toBeInTheDocument();
+  });
+
+  it("selects all rows and restores them together", async () => {
+    const { calls } = stubApi([TRASHED_POST, SECOND_POST]);
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText("Draft checklist");
+    expect(screen.queryByRole("button", { name: /Restore selected/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: "Select all posts on this page" }));
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Restore selected/ }));
+
+    await waitFor(() =>
+      expect(calls).toEqual(
+        expect.arrayContaining(["POST /v1/posts/post-1/restore", "POST /v1/posts/post-2/restore"]),
+      ),
+    );
+    expect(await screen.findByText("No deleted posts.")).toBeInTheDocument();
+  });
+
+  it("deletes only the selected rows permanently, after confirming", async () => {
+    const { calls } = stubApi([TRASHED_POST, SECOND_POST]);
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText("Draft checklist");
+    await user.click(screen.getByRole("checkbox", { name: "Select Draft checklist" }));
+    expect(
+      screen.getByRole("checkbox", { name: "Select all posts on this page" }),
+    ).toHaveProperty("indeterminate", true);
+
+    await user.click(screen.getByRole("button", { name: /Delete selected permanently/ }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Delete Post Permanently" }));
+
+    await waitFor(() => expect(calls).toContain("DELETE /v1/posts/post-2/permanent"));
+    expect(calls).not.toContain("DELETE /v1/posts/post-1/permanent");
+    await waitFor(() => expect(screen.queryByText("Draft checklist")).not.toBeInTheDocument());
+    expect(screen.getByText("Old VAT guide")).toBeInTheDocument();
   });
 
   it("shows trashed notices and blocks restoring one whose authority is gone", async () => {
