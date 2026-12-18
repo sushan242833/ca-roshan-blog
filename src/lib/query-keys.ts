@@ -55,6 +55,11 @@ export const queryKeys = {
   notice: (id: string) => ["notice", id] as const,
   noticeAuthorities: ["noticeAuthorities"] as const,
 
+  // Trash (admin): soft-deleted posts and notices, one page each.
+  trashAll: ["trash"] as const,
+  trashPosts: (page: number) => ["trash", "posts", page] as const,
+  trashNotices: (page: number) => ["trash", "notices", page] as const,
+
   // Subscribers (read-only).
   subscribers: (filters: SubscriberListFilters) =>
     ["subscribers", filters] as const,

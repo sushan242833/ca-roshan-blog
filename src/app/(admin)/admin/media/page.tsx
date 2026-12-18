@@ -90,6 +90,9 @@ function renderUsageBlockReason(usage: MediaUsage) {
   ];
   const listed = entries.slice(0, MAX_LISTED_USAGE_POSTS);
   const remaining = entries.length - listed.length;
+  const hasTrashed =
+    usage.posts.some((post) => post.trashed) ||
+    (usage.notices ?? []).some((notice) => notice.trashed);
 
   return (
     <>
@@ -108,6 +111,8 @@ function renderUsageBlockReason(usage: MediaUsage) {
       </ul>
       <p className="mt-2">
         Remove it there first — then this file can be deleted.
+        {hasTrashed &&
+          " For a trashed item, delete it permanently from the Trash."}
       </p>
     </>
   );
