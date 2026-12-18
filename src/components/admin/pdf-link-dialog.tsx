@@ -13,7 +13,7 @@ import {
   MAX_PDF_URL_LENGTH,
 } from "@/lib/constants";
 import { isValidPdfUrl, toPublicFileUrl } from "@/lib/pdf-url";
-import { ApiRequestError, apiErrorMessage } from "@/lib/api";
+import { ApiRequestError } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { queryKeys } from "@/lib/query-keys";
 import {
@@ -116,7 +116,9 @@ export default function PdfLinkDialog({
   }
 
   const docsError = docsQuery.isError
-    ? apiErrorMessage(docsQuery.error, "Failed to load PDFs.")
+    ? docsQuery.error instanceof ApiRequestError
+      ? docsQuery.error.message
+      : "Failed to load PDFs."
     : "";
 
   return (

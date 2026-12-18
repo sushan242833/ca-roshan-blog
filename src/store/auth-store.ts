@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { toast } from "sonner";
 import {
   apiRequest,
   authenticatedApiRequest,
@@ -32,11 +31,10 @@ export interface AuthStoreState {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   /**
-   * Ends the server session (via the refresh cookie) and clears local
-   * state/cookie. Local state is cleared even if the server call fails; the
-   * user is then told to sign out again when online.
+   * Clears the session (best-effort backend logout + local state/cookie).
    * Navigation to /login is intentionally NOT done here — the useAuth() hook
-   * wraps this to redirect, keeping the store free of router coupling.
+   * wraps this to redirect, keeping the store free of router coupling exactly
+   * where the old provider used it.
    */
   logout: () => Promise<void>;
   /**
@@ -59,9 +57,6 @@ export interface AuthStoreState {
 // Refresh this long before the token's exp claim so long editing sessions
 // never actually hit a 401 (the retry path remains as the fallback).
 export const PROACTIVE_REFRESH_LEEWAY_MS = 60_000;
-
-export const LOGOUT_SERVER_UNREACHABLE_MESSAGE =
-  "You were signed out on this device, but the server could not be reached. Sign out again when online.";
 
 function setSessionCookie() {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
@@ -89,7 +84,8 @@ export function getTokenExpiryMs(token: string): number | null {
 }
 
 // In-flight refresh shared by concurrent 401s (single-flight). Module-scoped
-// so it lives outside React state and never triggers a re-render.
+// so it lives outside React state and never triggers a re-render — the direct
+// port of the old provider's refreshPromiseRef.
 let refreshPromise: Promise<string | null> | null = null;
 
 export const useAuthStore = create<AuthStoreState>((set, get) => ({
@@ -97,8 +93,8 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   accessToken: null,
   isLoading: true,
 
-  // get().accessToken reads the current token synchronously, so callbacks
-  // never see a stale value from an earlier render.
+  // Access token is state now; get().accessToken reads the current value
+  // synchronously, replacing the old accessTokenRef mirror.
   applyAccessToken: (token) => set({ accessToken: token }),
 
   setAdmin: (admin) => set({ admin }),
@@ -224,19 +220,12 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   },
 
   logout: async () => {
-    // The backend ends the session from the httpOnly refresh cookie (sent via
-    // credentials: "include"), so this works even after the access token has
-    // expired. The token is sent too when present, as a fallback.
-    const accessToken = get().accessToken;
     try {
-      await apiRequest("/v1/auth/logout", {
+      await authenticatedApiRequest("/v1/auth/logout", get().accessToken, {
         method: "POST",
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       });
     } catch {
-      // Local state is cleared below regardless, but the refresh cookie may
-      // still be live on the server, so say so.
-      toast.warning(LOGOUT_SERVER_UNREACHABLE_MESSAGE);
+      // Best-effort — local state is cleared below regardless.
     } finally {
       get().applyAccessToken(null);
       set({ admin: null });

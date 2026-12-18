@@ -1,32 +1,20 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Playfair_Display, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/config/site.config";
 
 import "./globals.css";
 
-// Self-hosted (latin subset, woff2) so builds never depend on Google Fonts.
-// Sources and licences: src/app/fonts/OFL-*.txt.
-const playfair = localFont({
-  src: [
-    { path: "./fonts/PlayfairDisplay-Regular-latin.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/PlayfairDisplay-SemiBold-latin.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/PlayfairDisplay-Bold-latin.woff2", weight: "700", style: "normal" },
-  ],
+const playfair = Playfair_Display({
+  subsets: ["latin"],
   variable: "--font-serif",
-  display: "swap",
-  // Same metric-matched fallback next/font/google used for a serif face.
-  adjustFontFallback: "Times New Roman",
+  weight: ["400", "600", "700"],
 });
 
-const inter = localFont({
-  src: "./fonts/InterVariable-latin.woff2",
-  weight: "100 900",
-  style: "normal",
+const inter = Inter({
+  subsets: ["latin"],
   variable: "--font-sans",
-  display: "swap",
-  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {

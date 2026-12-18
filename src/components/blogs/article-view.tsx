@@ -16,7 +16,6 @@ import {
   toPublicFileUrl,
 } from "@/lib/pdf-url";
 import { DEFAULT_PDF_LABEL } from "@/lib/constants";
-import { formatLongDate } from "@/lib/format";
 import { SITE_NAME } from "@/config/site.config";
 import { ABOUT_AVATAR_SRC } from "@/content/about";
 import type { PostDetailResponse } from "@/types/post";
@@ -24,6 +23,14 @@ import type { PostDetailResponse } from "@/types/post";
 interface ArticleViewProps {
   post: PostDetailResponse;
   shareUrl?: string;
+}
+
+function formatArticleDate(dateString: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(dateString));
 }
 
 function formatViewCount(count: number): string {
@@ -53,8 +60,8 @@ export default function ArticleView({ post, shareUrl }: ArticleViewProps) {
 
   const authorInitial = post.author?.name?.charAt(0).toUpperCase() ?? "R";
   const authorAvatar = post.author?.avatarUrl ?? ABOUT_AVATAR_SRC;
-  const publishDate = formatLongDate(post.publishedAt ?? post.createdAt);
-  const updatedDate = formatLongDate(post.updatedAt);
+  const publishDate = formatArticleDate(post.publishedAt ?? post.createdAt);
+  const updatedDate = formatArticleDate(post.updatedAt);
   const viewLabel = `${formatViewCount(post.viewCount)} ${
     post.viewCount === 1 ? "View" : "Views"
   }`;

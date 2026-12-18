@@ -39,9 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# pdf.js runtime files, copied from node_modules by scripts/copy-pdfjs-assets.mjs
-/public/pdfjs/
-
-# Written by `next dev` for AI coding tools; not part of the app
-AGENTS.md

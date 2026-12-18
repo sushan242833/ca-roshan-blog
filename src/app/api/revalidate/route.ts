@@ -2,7 +2,6 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { API_BASE_URL } from "@/config/site.config";
 import type { RevalidateScope } from "@/lib/revalidate";
-import { isPlausibleAccessToken } from "@/lib/revalidate-token";
 
 interface RevalidateTarget {
   path: string;
@@ -24,15 +23,12 @@ const SCOPE_TARGETS: Record<RevalidateScope, RevalidateTarget[]> = {
     { path: "/categories/[slug]", type: "page" },
     { path: "/sitemap.xml" },
   ],
-  // The public Notices page and the sitemap.
-  notices: [{ path: "/notices" }, { path: "/sitemap.xml" }],
 };
 
 const SCOPE_TAGS: Record<RevalidateScope, string[]> = {
   categories: ["posts"],
   tags: ["posts"],
   posts: ["posts"],
-  notices: ["notices"],
 };
 
 function isRevalidateScope(value: unknown): value is RevalidateScope {
@@ -44,10 +40,16 @@ function isRevalidateScope(value: unknown): value is RevalidateScope {
 
 export async function POST(request: NextRequest) {
   try {
-    // Everything that can be checked locally is checked before the backend
-    // call, so a junk request costs nothing upstream.
     const authorization = request.headers.get("authorization");
     if (!authorization?.startsWith("Bearer ")) {
+      return NextResponse.json({ success: false }, { status: 401 });
+    }
+
+    const meResponse = await fetch(`${API_BASE_URL}/v1/auth/me`, {
+      headers: { Authorization: authorization },
+      cache: "no-store",
+    });
+    if (!meResponse.ok) {
       return NextResponse.json({ success: false }, { status: 401 });
     }
 
@@ -58,21 +60,6 @@ export async function POST(request: NextRequest) {
         : undefined;
     if (!isRevalidateScope(scope)) {
       return NextResponse.json({ success: false }, { status: 400 });
-    }
-
-    const token = authorization.slice("Bearer ".length);
-    if (!isPlausibleAccessToken(token)) {
-      return NextResponse.json({ success: false }, { status: 401 });
-    }
-
-    // The real verification: the backend checks the signature, expiry and
-    // session cut-off.
-    const meResponse = await fetch(`${API_BASE_URL}/v1/auth/me`, {
-      headers: { Authorization: authorization },
-      cache: "no-store",
-    });
-    if (!meResponse.ok) {
-      return NextResponse.json({ success: false }, { status: 401 });
     }
 
     const revalidatedPaths = SCOPE_TARGETS[scope].map(({ path, type }) => {

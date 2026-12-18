@@ -76,6 +76,15 @@ export function buildBreadcrumbSchema(crumbs: Breadcrumb[]) {
   };
 }
 
+export function buildOrganizationSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+  };
+}
+
 export function serializeJsonLd(schema: unknown): string {
   return JSON.stringify(schema).replace(/</g, "\\u003c");
 }
