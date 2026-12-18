@@ -49,6 +49,9 @@ export interface NoticeSummary {
 
 export interface NoticeDetail extends NoticeSummary {
   content: string | null;
+  /** SEO overrides; null means fall back to the title and summary. */
+  metaTitle: string | null;
+  metaDescription: string | null;
   media: NoticeMedia | null;
   attachments: NoticeMedia[];
 }
@@ -102,6 +105,8 @@ export interface NoticeCreatePayload {
   mediaId: string | null;
   content: string | null;
   summary: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
   authorityId: string;
   referenceNo: string | null;
   releasedOn: string;

@@ -34,6 +34,8 @@ const LIVE: AdminNoticeDetail = {
   title: "notice",
   format: "PDF",
   summary: null,
+  metaTitle: null,
+  metaDescription: null,
   referenceNo: null,
   releasedOn: "2026-12-14",
   postedAt: "2026-12-15T10:01:08.831Z",
