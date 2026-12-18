@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatPostDate } from "@/lib/format";
 import {
@@ -103,9 +103,7 @@ export default function SlugEntityManager<T extends SlugEntityBase>({
   });
 
   const loadError = isError
-    ? queryError instanceof ApiRequestError
-      ? queryError.message
-      : `Failed to load ${lowerPlural}.`
+    ? apiErrorMessage(queryError, `Failed to load ${lowerPlural}.`)
     : "";
 
   const saveMutation = useMutation({
@@ -158,11 +156,7 @@ export default function SlugEntityManager<T extends SlugEntityBase>({
       toast.success(`${entityLabel} deleted successfully`);
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : `Failed to delete ${lowerLabel}.`,
-      );
+      toast.error(apiErrorMessage(err, `Failed to delete ${lowerLabel}.`));
     }
   }
 

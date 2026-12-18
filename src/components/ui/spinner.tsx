@@ -11,9 +11,9 @@ interface SpinnerProps {
   className?: string;
 }
 
-// Single source of truth for the app's loading spinner. Renders the same
-// lucide Loader2 that was previously inlined across the codebase; colour is
-// inherited from the surrounding text unless overridden via className.
+// Single source of truth for the app's loading spinner. Renders lucide's
+// Loader2; colour is inherited from the surrounding text unless overridden via
+// className.
 export default function Spinner({ size = 16, label, className }: SpinnerProps) {
   return (
     <>
