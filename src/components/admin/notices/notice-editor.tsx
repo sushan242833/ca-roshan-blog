@@ -594,7 +594,6 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
               id="notice-title"
               rows={1}
               maxLength={MAX_NOTICE_TITLE_LENGTH}
-              placeholder="e.g. Extension of deadline for filing income tax returns"
               {...titleField}
               ref={(element) => {
                 titleField.ref(element);
