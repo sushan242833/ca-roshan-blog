@@ -438,7 +438,7 @@ function NoticesManagerInner() {
           onDelete={async () => {
             try {
               await actions.remove(deleteTarget.id);
-              toast.success("Notice deleted");
+              toast.success("Notice moved to the Trash");
               setDeleteTarget(null);
             } catch (err) {
               toast.error(apiErrorMessage(err, "Failed to delete notice."));

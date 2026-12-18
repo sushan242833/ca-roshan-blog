@@ -268,7 +268,7 @@ function ManagePosts() {
     try {
       await deleteMutation.mutateAsync(deletedId);
       await revalidatePublicContent("posts", getAccessToken());
-      toast.success("Post deleted successfully");
+      toast.success("Post moved to the Trash");
       setDeleteTarget(null);
       refreshAfterMutation(deletedId);
     } catch (err) {
@@ -574,6 +574,7 @@ function ManagePosts() {
         <DeleteEntityDialog
           entityLabel="Post"
           entityName={deleteTarget.title}
+          restorableFromTrash
           warning={
             deleteTarget.status === "PUBLISHED"
               ? "This post is currently published and publicly visible."

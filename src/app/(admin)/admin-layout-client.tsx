@@ -14,6 +14,7 @@ import {
   LogOut,
   Megaphone,
   Star,
+  Trash2,
 } from "lucide-react";
 import { SITE_NAME } from "@/config/site.config";
 import { FEATURES } from "@/config/features";
@@ -45,6 +46,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   },
   { label: "Tags", href: "/admin/tags", icon: Tag },
   { label: "Media", href: "/admin/media", icon: ImageIcon },
+  { label: "Trash", href: "/admin/trash", icon: Trash2 },
   {
     label: "Subscribers",
     href: "/admin/subscribers",

@@ -157,6 +157,13 @@ const securityHeaders = [
 // ─── Next.js config ───────────────────────────────────────────────────────────
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+
+  // Stop `next dev` from creating/updating AGENTS.md (agent rules and upgrade
+  // reminders) at the project root on every run.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   outputFileTracingRoot: process.cwd(),
 
   // Feature flags inlined at build time so client components (e.g. the nav in

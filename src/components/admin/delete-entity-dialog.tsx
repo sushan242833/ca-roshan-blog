@@ -18,6 +18,8 @@ interface DeleteEntityDialogProps {
   warning?: string | null;
   blockedReason?: ReactNode;
   isChecking?: boolean;
+  /** The item goes to the Trash rather than away for good. */
+  restorableFromTrash?: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => Promise<void>;
 }
@@ -29,6 +31,7 @@ export default function DeleteEntityDialog({
   warning,
   blockedReason,
   isChecking = false,
+  restorableFromTrash = false,
   onOpenChange,
   onConfirm,
 }: DeleteEntityDialogProps) {
@@ -65,7 +68,10 @@ export default function DeleteEntityDialog({
                 <span className="font-semibold text-brand-navy">
                   {entityName}
                 </span>
-                ? This action cannot be undone.
+                ?{" "}
+                {restorableFromTrash
+                  ? "It moves to the Trash, where you can restore it."
+                  : "This action cannot be undone."}
               </>
             )}
           </DialogDescription>

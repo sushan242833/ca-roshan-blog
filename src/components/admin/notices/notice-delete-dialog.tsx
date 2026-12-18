@@ -63,7 +63,7 @@ export default function NoticeDeleteDialog({
         </DialogHeader>
 
         <p className="text-sm text-gray-600">
-          This notice will be removed from the website. Its file stays in the Media Library.
+          This notice will be removed from the website and moved to the Trash, where you can restore it. Its file stays in the Media Library.
         </p>
 
         <DialogFooter>
