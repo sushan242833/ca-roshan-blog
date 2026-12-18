@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { CLOUDINARY_ORIGIN, LOCAL_UPLOADS_NOTE, resolveFilesProxy } from "./src/lib/files-proxy";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 // Safely extract the origin (protocol + hostname + port) from an arbitrary URL
@@ -48,16 +49,22 @@ const apiOrigin = parseOrigin(process.env.NEXT_PUBLIC_API_BASE_URL);
 // Media is served from Cloudinary's CDN in production, so its host must be
 // allowed by both the image optimizer and the CSP. Without this, every uploaded
 // image renders as a broken <img> and the console fills with CSP violations.
-const CLOUDINARY_HOSTNAME = "res.cloudinary.com";
-const CLOUDINARY_ORIGIN = `https://${CLOUDINARY_HOSTNAME}`;
+// These stay allowed in local uploads mode too: they are harmless there, and a
+// local database may still hold Cloudinary URLs.
+const CLOUDINARY_HOSTNAME = new URL(CLOUDINARY_ORIGIN).hostname;
 
 // Raw (non-image) assets — the article PDFs — are proxied through this site so
 // their links carry the blog's own domain instead of res.cloudinary.com. The
-// files stay on Cloudinary; only the URL the reader sees changes. Keep this
-// cloud name in sync with toPublicFileUrl() in src/lib/pdf-url.ts, which builds
-// the /files/ links that this rewrite resolves.
-const CLOUDINARY_CLOUD_NAME =
-  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "jsewsq7w";
+// files stay on Cloudinary; only the URL the reader sees changes. The cloud is
+// CLOUDINARY_CLOUD_NAME, the same variable and value as the backend's; it is
+// read here at build time only and never reaches the browser. Unset locally
+// means local uploads mode (no /files/ proxy); unset on Vercel throws. See
+// src/lib/files-proxy.ts.
+const filesProxy = resolveFilesProxy({
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+  VERCEL: process.env.VERCEL,
+});
+if (filesProxy.mode === "local") console.warn(LOCAL_UPLOADS_NOTE);
 
 // ─── Remote image patterns ────────────────────────────────────────────────────
 // Authorise Next.js image optimisation to proxy images from the API server
@@ -168,17 +175,13 @@ const nextConfig: NextConfig = {
     contentDispositionType: "inline" as const,
   },
 
-  // Serves /files/<version>/<folder>/<file>.pdf from Cloudinary's raw delivery
-  // URL with no redirect, so the reader only ever sees this domain. Next.js
-  // proxies rewrites whose destination is an absolute URL, which is why this
-  // works both under `next dev` and on Vercel.
+  // With Cloudinary: serves /files/<version>/<folder>/<file>.pdf from its raw
+  // delivery URL with no redirect, so the reader only ever sees this domain.
+  // Next.js proxies rewrites whose destination is an absolute URL, which is
+  // why this works both under `next dev` and on Vercel. In local uploads mode
+  // there is no rewrite: files are served by the backend from /uploads.
   async rewrites() {
-    return [
-      {
-        source: "/files/:path*",
-        destination: `${CLOUDINARY_ORIGIN}/${CLOUDINARY_CLOUD_NAME}/raw/upload/:path*`,
-      },
-    ];
+    return filesProxy.rewrites;
   },
 
   async headers() {
