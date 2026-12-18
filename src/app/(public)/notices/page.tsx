@@ -109,7 +109,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Sear
     : null;
 
   return (
-    <div className="bg-[#f8f9ff]">
+    <div data-fill-main className="flex-1 bg-[#f8f9ff]">
       <WarmBackend />
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-6">
