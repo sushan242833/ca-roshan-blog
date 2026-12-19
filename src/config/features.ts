@@ -11,4 +11,5 @@ function isEnabled(value: string | undefined): boolean {
 
 export const FEATURES = {
   contactPage: isEnabled(process.env.FEATURE_FLAG_CONTACT_PAGE),
+  notices: isEnabled(process.env.FEATURE_FLAG_NOTICES),
 } as const;

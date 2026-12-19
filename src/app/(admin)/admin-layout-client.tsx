@@ -12,10 +12,12 @@ import {
   Users,
   Settings,
   LogOut,
+  Megaphone,
   Star,
   Trash2,
 } from "lucide-react";
 import { SITE_NAME } from "@/config/site.config";
+import { FEATURES } from "@/config/features";
 import QueryProvider from "@/components/providers/query-provider";
 import AuthProvider, { useAuth } from "@/components/providers/auth-provider";
 import AdminGuard from "@/components/admin/admin-guard";
@@ -33,6 +35,9 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: "/admin/posts",
     icon: FileText,
   },
+  ...(FEATURES.notices
+    ? [{ label: "Notices", href: "/admin/notices", icon: Megaphone }]
+    : []),
   { label: "Featured Insights", href: "/admin/featured", icon: Star },
   {
     label: "Categories",

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Search, UserMinus, Users } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { formatPostDate } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -21,7 +21,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { getPageNumbers } from "@/components/blogs/pagination";
+import AdminPagination from "@/components/admin/admin-pagination";
+import { useDebouncedValue } from "@/components/admin/use-debounced-value";
 import FormMessage from "@/components/ui/form-message";
 import type {
   SubscriberResponse,
@@ -105,17 +106,17 @@ export default function AdminSubscribersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  // Debounced search — skipped when the input already matches the applied
-  // search (e.g. on mount), so the page isn't reset needlessly.
-  useEffect(() => {
-    const next = searchInput.trim();
-    if (next === search) return;
-    const handle = setTimeout(() => {
-      setSearch(next);
+  // Debounced search: once the input settles on a new value, apply it and go
+  // back to page 1.
+  const settledSearch = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS).trim();
+  const [lastSettled, setLastSettled] = useState(settledSearch);
+  if (settledSearch !== lastSettled) {
+    setLastSettled(settledSearch);
+    if (settledSearch !== search) {
+      setSearch(settledSearch);
       setPage(1);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [searchInput, search]);
+    }
+  }
 
   // Filters are the query key, so tab/search/page changes refetch on their own.
   const subscribersQuery = useQuery({
@@ -149,9 +150,7 @@ export default function AdminSubscribersPage() {
   const stats = statsQuery.data ?? null;
   const isLoading = subscribersQuery.isPending;
   const error = subscribersQuery.isError
-    ? subscribersQuery.error instanceof ApiRequestError
-      ? subscribersQuery.error.message
-      : "Failed to load subscribers."
+    ? apiErrorMessage(subscribersQuery.error, "Failed to load subscribers.")
     : "";
 
   const selectTab = (tab: StatusTab) => {
@@ -160,13 +159,6 @@ export default function AdminSubscribersPage() {
   };
 
   const isSearching = search.length > 0;
-  const totalPages = pagination?.totalPages ?? 0;
-  const rangeStart = pagination
-    ? (pagination.page - 1) * pagination.limit + 1
-    : 0;
-  const rangeEnd = pagination
-    ? Math.min(pagination.page * pagination.limit, pagination.total)
-    : 0;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
@@ -296,61 +288,12 @@ export default function AdminSubscribersPage() {
 
               {/* Pagination footer */}
               {pagination && (
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 px-6 py-4">
-                  <p className="text-sm text-gray-500">
-                    Showing {rangeStart} to {rangeEnd} of {pagination.total}{" "}
-                    results
-                  </p>
-                  {totalPages > 1 && (
-                    <nav
-                      className="flex items-center gap-1"
-                      aria-label="Pagination"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setPage(page - 1)}
-                        disabled={page === 1}
-                        className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Prev
-                      </button>
-                      {getPageNumbers(page, totalPages).map((p, index) =>
-                        p === "…" ? (
-                          <span
-                            key={`ellipsis-${index}`}
-                            className="px-2 text-sm text-gray-400"
-                            aria-hidden="true"
-                          >
-                            …
-                          </span>
-                        ) : (
-                          <button
-                            key={p}
-                            type="button"
-                            onClick={() => setPage(p)}
-                            aria-current={p === page ? "page" : undefined}
-                            aria-label={`Page ${p}`}
-                            className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
-                              p === page
-                                ? "border-brand-teal-dark bg-brand-teal-dark text-white"
-                                : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                            }`}
-                          >
-                            {p}
-                          </button>
-                        ),
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setPage(page + 1)}
-                        disabled={page === totalPages}
-                        className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Next
-                      </button>
-                    </nav>
-                  )}
-                </div>
+                <AdminPagination
+                  page={page}
+                  pagination={pagination}
+                  noun="results"
+                  onPageChange={setPage}
+                />
               )}
             </>
           )}

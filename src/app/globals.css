@@ -398,20 +398,6 @@
   scroll-margin-top: 5rem;
 }
 
-/* Drop cap on the article detail page — a large serif initial on the first
-   paragraph. Scoped to .has-dropcap so it never applies inside the editor
-   (which uses .article-body without this modifier). */
-.article-body.has-dropcap > p:first-of-type::first-letter {
-  float: left;
-  margin-right: 0.75rem;
-  margin-top: 0.35rem;
-  font-family: var(--font-serif);
-  font-size: 3.75rem;
-  font-weight: 700;
-  line-height: 0.7;
-  color: #005243;
-}
-
 /* Blog detail article — mirrors the supplied standalone HTML design while the
    base .article-body rules continue to serve the admin editor and previews. */
 .article-body-detail {
@@ -495,12 +481,6 @@
   font-weight: 600;
   line-height: 1;
   color: #005243;
-}
-.article-body-detail.has-dropcap > p:first-of-type::first-letter {
-  margin-top: 0.25rem;
-  margin-right: 0.75rem;
-  font-size: 3rem;
-  line-height: 0.9;
 }
 
 /* Block text alignment — emitted by the Tiptap TextAlign extension as classes

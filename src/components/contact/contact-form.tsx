@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { apiRequest, ApiRequestError } from "@/lib/api";
+import { apiRequest, apiErrorMessage } from "@/lib/api";
 import {
   MAX_CONTACT_MESSAGE_LENGTH,
   MAX_CONTACT_NAME_LENGTH,
@@ -85,11 +85,7 @@ export default function ContactForm() {
       reset();
     } catch (err) {
       setStatus("error");
-      setErrorMessage(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Something went wrong. Please try again.",
-      );
+      setErrorMessage(apiErrorMessage(err, "Something went wrong. Please try again."));
     }
   }
 

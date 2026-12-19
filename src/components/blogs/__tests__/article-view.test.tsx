@@ -201,3 +201,12 @@ describe("ArticleView heading semantics", () => {
     expect(heading?.id).toBe("नेपाली-कर-कानून");
   });
 });
+
+describe("ArticleView dates", () => {
+  it("shows the publish date in long form", () => {
+    // Midday UTC, so the calendar day is the same in every test-runner zone.
+    const post = makePost({ publishedAt: "2026-07-15T12:00:00.000Z" });
+    const { container } = render(<ArticleView post={post} />);
+    expect(container.textContent).toContain("July 15, 2026");
+  });
+});

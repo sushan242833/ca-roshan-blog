@@ -3,6 +3,7 @@ import Link from "next/link";
 import ChapterContents from "@/components/blogs/chapter-contents";
 import { ArrowRightIcon } from "@/components/icons";
 import { optimizeCloudinaryUrl } from "@/lib/article-images";
+import { formatLongDate } from "@/lib/format";
 import { SITE_NAME } from "@/config/site.config";
 import type { ChapterIndexResponse } from "@/types/post";
 
@@ -14,14 +15,6 @@ interface ChapterHubProps {
    * the identical hub the reader will see, just against a different route.
    */
   basePath: string;
-}
-
-function formatDate(dateString: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(dateString));
 }
 
 // The landing page for a post large enough to be split into chapters: title,
@@ -72,7 +65,7 @@ export default function ChapterHub({ index, basePath }: ChapterHubProps) {
               className="hidden h-1 w-1 rounded-full bg-brand-muted md:inline-block"
             />
             <span>
-              Published: {formatDate(index.publishedAt ?? index.createdAt)}
+              Published: {formatLongDate(index.publishedAt ?? index.createdAt)}
             </span>
             <span
               aria-hidden="true"
