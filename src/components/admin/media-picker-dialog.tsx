@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
-import { ApiRequestError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { queryKeys } from "@/lib/query-keys";
 import {
@@ -68,9 +68,7 @@ export default function MediaPickerDialog({
   const items = mediaQuery.data ?? [];
   const isLoading = mediaQuery.isPending;
   const error = mediaQuery.isError
-    ? mediaQuery.error instanceof ApiRequestError
-      ? mediaQuery.error.message
-      : "Failed to load media."
+    ? apiErrorMessage(mediaQuery.error, "Failed to load media.")
     : "";
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {

@@ -109,7 +109,7 @@ export default async function BlogPage({
       <WarmBackend />
       <section className="py-12">
         <div className="mx-auto max-w-7xl px-6">
-          {/* Page heading + subtitle (previously only in metadata). */}
+          {/* Page heading + subtitle. */}
           <header className="mb-8 max-w-3xl">
             <h1 className="font-serif text-3xl font-bold text-brand-navy md:text-4xl">
               {PAGE_TITLE}

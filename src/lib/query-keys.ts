@@ -11,6 +11,14 @@ export interface PostListFilters {
   page: number;
 }
 
+export interface NoticeListFilters {
+  tab: string;
+  search: string;
+  format: string;
+  authority: string;
+  page: number;
+}
+
 export interface SubscriberListFilters {
   status: string;
   search: string;
@@ -38,6 +46,19 @@ export const queryKeys = {
   mediaByType: (type: "image" | "document") => ["media", type] as const,
   // Per-item usage lookup, read by the Media Library before offering a delete.
   mediaUsage: (id: string) => ["media", "usage", id] as const,
+
+  // Notices (admin). Every notice mutation invalidates noticesAll and
+  // noticeStats; the list key carries its filters like posts above.
+  noticesAll: ["notices"] as const,
+  notices: (filters: NoticeListFilters) => ["notices", filters] as const,
+  noticeStats: ["noticeStats"] as const,
+  notice: (id: string) => ["notice", id] as const,
+  noticeAuthorities: ["noticeAuthorities"] as const,
+
+  // Trash (admin): soft-deleted posts and notices, one page each.
+  trashAll: ["trash"] as const,
+  trashPosts: (page: number) => ["trash", "posts", page] as const,
+  trashNotices: (page: number) => ["trash", "notices", page] as const,
 
   // Subscribers (read-only).
   subscribers: (filters: SubscriberListFilters) =>

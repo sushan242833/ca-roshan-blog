@@ -126,6 +126,9 @@ const csp = [
   "font-src 'self' data:",
   `img-src ${imgSources.join(" ")}`,
   `connect-src ${connectSources.join(" ")}`,
+  // The notice PDF viewer runs pdf.js in a worker served from this site
+  // (public/pdfjs/); blob: covers pdf.js creating a worker from a blob URL.
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -154,16 +157,31 @@ const securityHeaders = [
 // ─── Next.js config ───────────────────────────────────────────────────────────
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+
+  // Stop `next dev` from creating/updating AGENTS.md (agent rules and upgrade
+  // reminders) at the project root on every run.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   outputFileTracingRoot: process.cwd(),
 
   // Feature flags inlined at build time so client components (e.g. the nav in
   // header.tsx) can read them. Default "0" (off) when the var is unset.
   env: {
     FEATURE_FLAG_CONTACT_PAGE: process.env.FEATURE_FLAG_CONTACT_PAGE ?? "0",
+    FEATURE_FLAG_NOTICES: process.env.FEATURE_FLAG_NOTICES ?? "0",
   },
 
   turbopack: {
     root: path.resolve(__dirname),
+    // The notice PDF viewer (react-pdf) uses pdf.js's legacy build: the modern
+    // build needs JavaScript features only the newest browsers have. The
+    // worker in public/pdfjs/ is the legacy one too (copy-pdfjs-assets.mjs).
+    resolveAlias: {
+      "pdfjs-dist": "pdfjs-dist/legacy/build/pdf.mjs",
+      "pdfjs-dist/web/pdf_viewer.mjs": "pdfjs-dist/legacy/web/pdf_viewer.mjs",
+    },
   },
 
   images: {

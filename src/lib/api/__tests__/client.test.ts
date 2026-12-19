@@ -3,6 +3,7 @@ import {
   apiRequest,
   authenticatedApiRequest,
   ApiRequestError,
+  apiErrorMessage,
 } from "@/lib/api/client";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -101,5 +102,19 @@ describe("authenticatedApiRequest", () => {
 
     const [, init = {}] = fetchMock.mock.calls[0];
     expect(init.headers).toMatchObject({ Authorization: "Bearer token-1" });
+  });
+});
+
+describe("apiErrorMessage", () => {
+  it("uses the API's message for an ApiRequestError", () => {
+    expect(apiErrorMessage(new ApiRequestError("Slug already exists.", 409), "Failed.")).toBe(
+      "Slug already exists.",
+    );
+  });
+
+  it("falls back for anything else", () => {
+    expect(apiErrorMessage(new TypeError("fetch failed"), "Failed.")).toBe("Failed.");
+    expect(apiErrorMessage("boom", "Failed.")).toBe("Failed.");
+    expect(apiErrorMessage(undefined, "Failed.")).toBe("Failed.");
   });
 });

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { queryKeys } from "@/lib/query-keys";
@@ -29,6 +29,8 @@ import type {
   MediaKind,
   MediaResponse,
   MediaUsage,
+  MediaUsageNoticeReference,
+  MediaUsageNoticeRole,
   MediaUsagePostReference,
   MediaUsageRole,
 } from "@/types/media";
@@ -41,7 +43,20 @@ const USAGE_ROLE_LABELS: Record<MediaUsageRole, string> = {
   pdf: "PDF link",
 };
 
+const NOTICE_USAGE_ROLE_LABELS: Record<MediaUsageNoticeRole, string> = {
+  file: "notice file",
+  attachment: "notice attachment",
+  content: "in the notice text",
+};
+
+// Posts and notices share one capped list.
 const MAX_LISTED_USAGE_POSTS = 5;
+
+interface UsageListEntry {
+  key: string;
+  title: string;
+  description: string;
+}
 
 function describeUsageReference(post: MediaUsagePostReference): string {
   const roles = post.usedAs.map((role) => USAGE_ROLE_LABELS[role]).join(", ");
@@ -49,9 +64,35 @@ function describeUsageReference(post: MediaUsagePostReference): string {
   return `${roles} · ${state}`;
 }
 
+function describeNoticeUsageReference(
+  notice: MediaUsageNoticeReference,
+): string {
+  const roles = notice.usedAs
+    .map((role) => NOTICE_USAGE_ROLE_LABELS[role])
+    .join(", ");
+  const state = notice.trashed ? "trashed" : notice.status.toLowerCase();
+  return `${roles} · ${state}`;
+}
+
 function renderUsageBlockReason(usage: MediaUsage) {
-  const listed = usage.posts.slice(0, MAX_LISTED_USAGE_POSTS);
-  const remaining = usage.posts.length - listed.length;
+  // Older API responses may predate the notices field.
+  const entries: UsageListEntry[] = [
+    ...usage.posts.map((post) => ({
+      key: `post-${post.postId}`,
+      title: post.title,
+      description: describeUsageReference(post),
+    })),
+    ...(usage.notices ?? []).map((notice) => ({
+      key: `notice-${notice.noticeId}`,
+      title: notice.title,
+      description: describeNoticeUsageReference(notice),
+    })),
+  ];
+  const listed = entries.slice(0, MAX_LISTED_USAGE_POSTS);
+  const remaining = entries.length - listed.length;
+  const hasTrashed =
+    usage.posts.some((post) => post.trashed) ||
+    (usage.notices ?? []).some((notice) => notice.trashed);
 
   return (
     <>
@@ -59,24 +100,19 @@ function renderUsageBlockReason(usage: MediaUsage) {
         This file is still in use, so it cannot be deleted.
       </p>
       <ul className="mt-1.5 list-disc space-y-1 pl-4">
-        {listed.map((post) => (
-          <li key={post.postId}>
-            <span className="font-medium">{post.title}</span>
-            <span className="text-red-600/80">
-              {" "}
-              — {describeUsageReference(post)}
-            </span>
+        {listed.map((entry) => (
+          <li key={entry.key}>
+            <span className="font-medium">{entry.title}</span>
+            <span className="text-red-600/80"> — {entry.description}</span>
           </li>
         ))}
-        {remaining > 0 && (
-          <li>
-            and {remaining} more {remaining === 1 ? "post" : "posts"}
-          </li>
-        )}
+        {remaining > 0 && <li>and {remaining} more</li>}
         {usage.usedByAuthorAvatar && <li>The author profile picture</li>}
       </ul>
       <p className="mt-2">
         Remove it there first — then this file can be deleted.
+        {hasTrashed &&
+          " For a trashed item, delete it permanently from the Trash."}
       </p>
     </>
   );
@@ -114,9 +150,7 @@ export default function AdminMediaPage() {
   const items = mediaQuery.data ?? EMPTY_MEDIA_ITEMS;
   const isLoading = mediaQuery.isPending;
   const error = mediaQuery.isError
-    ? mediaQuery.error instanceof ApiRequestError
-      ? mediaQuery.error.message
-      : "Failed to load media."
+    ? apiErrorMessage(mediaQuery.error, "Failed to load media.")
     : "";
 
   const filteredItems = search.trim()
@@ -262,11 +296,7 @@ export default function AdminMediaPage() {
           queryKey: queryKeys.mediaUsage(deleteTarget.id),
         });
       }
-      toast.error(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Failed to delete media.",
-      );
+      toast.error(apiErrorMessage(err, "Failed to delete media."));
     }
   }
 
@@ -524,7 +554,7 @@ export default function AdminMediaPage() {
               ? renderUsageBlockReason(deleteTargetUsage)
               : null
           }
-          warning="The file will be permanently removed from storage. Only media that no post uses can be deleted."
+          warning="The file will be permanently removed from storage. Only media that no post or notice uses can be deleted."
           onOpenChange={(open) => {
             if (!open) setDeleteTarget(null);
           }}
@@ -544,8 +574,8 @@ export default function AdminMediaPage() {
                 {selectedCount === 1
                   ? "The selected file is"
                   : `All ${selectedCount} selected files are`}{" "}
-                used by a post, so nothing here can be deleted. Remove{" "}
-                {selectedCount === 1 ? "it" : "them"} from the post first.
+                used by a post or notice, so nothing here can be deleted.
+                Remove {selectedCount === 1 ? "it" : "them"} there first.
               </p>
             ) : null
           }
@@ -553,7 +583,7 @@ export default function AdminMediaPage() {
             selectedInUseCount > 0
               ? `${selectedInUseCount} of the ${selectedCount} selected files ${
                   selectedInUseCount === 1 ? "is" : "are"
-                } used by a post and will be kept. The other ${
+                } used by a post or notice and will be kept. The other ${
                   selectedCount - selectedInUseCount
                 } will be permanently removed from storage.`
               : `The selected ${

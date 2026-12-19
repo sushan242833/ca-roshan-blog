@@ -9,7 +9,7 @@ import FormMessage from "@/components/ui/form-message";
 import FeaturedPostPicker from "@/components/admin/featured-post-picker";
 import { useUnsavedChangesGuard } from "@/components/admin/use-unsaved-changes-guard";
 import { useAuth } from "@/components/providers/auth-provider";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { FEATURED_SLOT_COUNT } from "@/lib/constants";
 import { formatPostDate } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -211,9 +211,7 @@ export default function FeaturedSlotsManager() {
           type="error"
           className="mt-6"
           message={
-            slotsQuery.error instanceof ApiRequestError
-              ? slotsQuery.error.message
-              : "Failed to load featured posts."
+            apiErrorMessage(slotsQuery.error, "Failed to load featured posts.")
           }
         />
       ) : (
