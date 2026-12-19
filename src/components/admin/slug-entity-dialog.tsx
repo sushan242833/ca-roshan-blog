@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Spinner from "@/components/ui/spinner";
-import { apiErrorMessage } from "@/lib/api";
+import { ApiRequestError } from "@/lib/api";
 import FormMessage from "@/components/ui/form-message";
 import {
   Dialog,
@@ -75,7 +75,11 @@ export default function SlugEntityDialog({
         ...(showDescription ? { description: trimmedDescription || null } : {}),
       });
     } catch (err) {
-      setServerError(apiErrorMessage(err, `Failed to save ${entityLabel.toLowerCase()}.`));
+      setServerError(
+        err instanceof ApiRequestError
+          ? err.message
+          : `Failed to save ${entityLabel.toLowerCase()}.`,
+      );
     } finally {
       setIsSaving(false);
     }

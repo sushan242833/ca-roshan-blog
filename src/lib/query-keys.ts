@@ -11,14 +11,6 @@ export interface PostListFilters {
   page: number;
 }
 
-export interface NoticeListFilters {
-  tab: string;
-  search: string;
-  format: string;
-  authority: string;
-  page: number;
-}
-
 export interface SubscriberListFilters {
   status: string;
   search: string;

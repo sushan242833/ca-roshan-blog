@@ -3,6 +3,5 @@ export {
   authenticatedApiRequest,
   authenticatedUploadRequest,
   ApiRequestError,
-  apiErrorMessage,
   type ApiRequestOptions,
 } from "./client";

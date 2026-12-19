@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ApiRequestError, apiErrorMessage } from "@/lib/api";
+import { ApiRequestError } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { queryKeys } from "@/lib/query-keys";
@@ -29,8 +29,6 @@ import type {
   MediaKind,
   MediaResponse,
   MediaUsage,
-  MediaUsageNoticeReference,
-  MediaUsageNoticeRole,
   MediaUsagePostReference,
   MediaUsageRole,
 } from "@/types/media";
@@ -43,34 +41,11 @@ const USAGE_ROLE_LABELS: Record<MediaUsageRole, string> = {
   pdf: "PDF link",
 };
 
-const NOTICE_USAGE_ROLE_LABELS: Record<MediaUsageNoticeRole, string> = {
-  file: "notice file",
-  attachment: "notice attachment",
-  content: "in the notice text",
-};
-
-// Posts and notices share one capped list.
 const MAX_LISTED_USAGE_POSTS = 5;
-
-interface UsageListEntry {
-  key: string;
-  title: string;
-  description: string;
-}
 
 function describeUsageReference(post: MediaUsagePostReference): string {
   const roles = post.usedAs.map((role) => USAGE_ROLE_LABELS[role]).join(", ");
   const state = post.trashed ? "trashed" : post.status.toLowerCase();
-  return `${roles} · ${state}`;
-}
-
-function describeNoticeUsageReference(
-  notice: MediaUsageNoticeReference,
-): string {
-  const roles = notice.usedAs
-    .map((role) => NOTICE_USAGE_ROLE_LABELS[role])
-    .join(", ");
-  const state = notice.trashed ? "trashed" : notice.status.toLowerCase();
   return `${roles} · ${state}`;
 }
 
@@ -100,13 +75,20 @@ function renderUsageBlockReason(usage: MediaUsage) {
         This file is still in use, so it cannot be deleted.
       </p>
       <ul className="mt-1.5 list-disc space-y-1 pl-4">
-        {listed.map((entry) => (
-          <li key={entry.key}>
-            <span className="font-medium">{entry.title}</span>
-            <span className="text-red-600/80"> — {entry.description}</span>
+        {listed.map((post) => (
+          <li key={post.postId}>
+            <span className="font-medium">{post.title}</span>
+            <span className="text-red-600/80">
+              {" "}
+              — {describeUsageReference(post)}
+            </span>
           </li>
         ))}
-        {remaining > 0 && <li>and {remaining} more</li>}
+        {remaining > 0 && (
+          <li>
+            and {remaining} more {remaining === 1 ? "post" : "posts"}
+          </li>
+        )}
         {usage.usedByAuthorAvatar && <li>The author profile picture</li>}
       </ul>
       <p className="mt-2">
@@ -150,7 +132,9 @@ export default function AdminMediaPage() {
   const items = mediaQuery.data ?? EMPTY_MEDIA_ITEMS;
   const isLoading = mediaQuery.isPending;
   const error = mediaQuery.isError
-    ? apiErrorMessage(mediaQuery.error, "Failed to load media.")
+    ? mediaQuery.error instanceof ApiRequestError
+      ? mediaQuery.error.message
+      : "Failed to load media."
     : "";
 
   const filteredItems = search.trim()
@@ -296,7 +280,11 @@ export default function AdminMediaPage() {
           queryKey: queryKeys.mediaUsage(deleteTarget.id),
         });
       }
-      toast.error(apiErrorMessage(err, "Failed to delete media."));
+      toast.error(
+        err instanceof ApiRequestError
+          ? err.message
+          : "Failed to delete media.",
+      );
     }
   }
 
@@ -554,7 +542,7 @@ export default function AdminMediaPage() {
               ? renderUsageBlockReason(deleteTargetUsage)
               : null
           }
-          warning="The file will be permanently removed from storage. Only media that no post or notice uses can be deleted."
+          warning="The file will be permanently removed from storage. Only media that no post uses can be deleted."
           onOpenChange={(open) => {
             if (!open) setDeleteTarget(null);
           }}
@@ -574,8 +562,8 @@ export default function AdminMediaPage() {
                 {selectedCount === 1
                   ? "The selected file is"
                   : `All ${selectedCount} selected files are`}{" "}
-                used by a post or notice, so nothing here can be deleted.
-                Remove {selectedCount === 1 ? "it" : "them"} there first.
+                used by a post, so nothing here can be deleted. Remove{" "}
+                {selectedCount === 1 ? "it" : "them"} from the post first.
               </p>
             ) : null
           }
@@ -583,7 +571,7 @@ export default function AdminMediaPage() {
             selectedInUseCount > 0
               ? `${selectedInUseCount} of the ${selectedCount} selected files ${
                   selectedInUseCount === 1 ? "is" : "are"
-                } used by a post or notice and will be kept. The other ${
+                } used by a post and will be kept. The other ${
                   selectedCount - selectedInUseCount
                 } will be permanently removed from storage.`
               : `The selected ${

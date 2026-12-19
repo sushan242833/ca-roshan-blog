@@ -2,11 +2,9 @@ import sanitizeHtml from "sanitize-html";
 import { isValidPdfUrl } from "@/lib/pdf-url";
 import { TEXT_PINK } from "@/lib/editor-palette";
 
-// Server-side sanitiser for public/preview article HTML. The backend also
-// sanitises on write (backend/src/utils/sanitize-content.ts, which mirrors this
-// allowlist — keep the two in sync); this render-time pass is the second layer
-// and the only one protecting rows stored before the backend copy existed.
-// sanitize-html rather than DOMPurify: DOMPurify needs a server DOM, and jsdom's ESM-only
+// Server-side sanitiser for public/preview article HTML, and the only XSS
+// defence for it — the backend stores post content unsanitised. sanitize-html
+// rather than DOMPurify: DOMPurify needs a server DOM, and jsdom's ESM-only
 // transitive deps break under require() on Vercel (ERR_REQUIRE_ESM).
 //
 // The allowlist tracks what the TipTap editor can emit

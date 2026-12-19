@@ -7,10 +7,6 @@ interface PaginationProps {
   currentSearch?: string;
   activeCategory?: string;
   basePath?: string;
-  /** More query parameters every page link keeps (e.g. notice filters). */
-  extraParams?: Record<string, string>;
-  /** "compact": Previous / "Page 1 of 3" / Next, for narrow screens. */
-  variant?: "full" | "compact";
 }
 
 export function getPageNumbers(current: number, total: number): (number | "…")[] {
@@ -27,8 +23,6 @@ export default function Pagination({
   currentSearch = "",
   activeCategory = "",
   basePath = "/blogs",
-  extraParams = {},
-  variant = "full",
 }: PaginationProps) {
   const totalPages = Math.ceil(totalCount / limit);
 
@@ -41,9 +35,6 @@ export default function Pagination({
     if (page > 1) params.set("page", String(page));
     if (currentSearch) params.set("search", currentSearch);
     if (activeCategory) params.set("category", activeCategory);
-    for (const [key, value] of Object.entries(extraParams)) {
-      if (value) params.set(key, value);
-    }
     const qs = params.toString();
     return `${basePath}${qs ? `?${qs}` : ""}`;
   }
@@ -51,35 +42,6 @@ export default function Pagination({
   const pages = getPageNumbers(currentPage, totalPages);
   const isFirstPage = currentPage === 1;
   const isLastPage = currentPage === totalPages;
-
-  if (variant === "compact") {
-    const edge = "rounded-md border border-gray-300 px-4 py-2 text-sm font-medium";
-    return (
-      <nav className="mt-8 flex items-center justify-between gap-3" aria-label="Pagination">
-        {isFirstPage ? (
-          <span aria-disabled="true" className={`${edge} cursor-not-allowed text-gray-400 opacity-60`}>
-            Previous
-          </span>
-        ) : (
-          <Link href={hrefFor(currentPage - 1)} className={`${edge} text-brand-navy`}>
-            Previous
-          </Link>
-        )}
-        <span className="text-sm tabular-nums text-gray-600">
-          Page {currentPage} of {totalPages}
-        </span>
-        {isLastPage ? (
-          <span aria-disabled="true" className={`${edge} cursor-not-allowed text-gray-400 opacity-60`}>
-            Next
-          </span>
-        ) : (
-          <Link href={hrefFor(currentPage + 1)} className={`${edge} text-brand-navy`}>
-            Next
-          </Link>
-        )}
-      </nav>
-    );
-  }
 
   return (
     <nav

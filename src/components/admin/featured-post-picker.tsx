@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 import Spinner from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/components/providers/auth-provider";
-import { apiErrorMessage } from "@/lib/api";
+import { ApiRequestError } from "@/lib/api";
 import {
   ADMIN_POSTS_PER_PAGE,
   FEATURED_PICKER_DEBOUNCE_MS,
@@ -97,7 +97,9 @@ export default function FeaturedPostPicker({
         </div>
       ) : postsQuery.isError ? (
         <p className="px-1 py-4 text-sm text-red-600">
-          {apiErrorMessage(postsQuery.error, "Failed to load posts.")}
+          {postsQuery.error instanceof ApiRequestError
+            ? postsQuery.error.message
+            : "Failed to load posts."}
         </p>
       ) : posts.length === 0 ? (
         <p className="px-1 py-4 text-sm text-gray-400">
