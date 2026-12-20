@@ -279,6 +279,8 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
 
   // Auto-growing title: never truncated, however long.
   const titleRef = useRef<HTMLTextAreaElement | null>(null);
+  // The button behind the save in flight; kept for the pin-limit retry.
+  const saveTargetRef = useRef<SaveTarget>("save");
   useEffect(() => {
     const element = titleRef.current;
     if (!element) return;
@@ -347,7 +349,11 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
               ? "Notice published"
               : "Notice updated",
     );
-    if (created) {
+    // Publish (or schedule) is done with the notice: back to the table.
+    // A draft or other save stays in the editor to keep working.
+    if (saveTargetRef.current === "publish" && saved.status === "PUBLISHED") {
+      router.push("/admin/notices");
+    } else if (created) {
       router.replace(`/admin/notices/${saved.id}/edit`);
     }
   }
@@ -378,6 +384,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
   }
 
   function submit(target: SaveTarget) {
+    saveTargetRef.current = target;
     if (target !== "save") {
       setValue("status", target === "draft" ? "DRAFT" : "PUBLISHED", { shouldDirty: true });
     }
