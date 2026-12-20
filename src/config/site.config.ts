@@ -59,16 +59,11 @@ type GatedNavItem = GatedNavLink | { label: string; children: GatedNavLink[] };
 
 const ALL_NAV_ITEMS: GatedNavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Blogs", href: "/blogs" },
   { label: "About", href: "/about" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "Categories", href: "/categories" },
+  { label: "Resource Materials", href: "/resource-materials", feature: "notices" },
   { label: "Contact", href: "/contact", feature: "contactPage" },
-  {
-    label: "Resources",
-    children: [
-      { label: "Notice", href: "/notices", feature: "notices" },
-      { label: "Categories", href: "/categories" },
-    ],
-  },
 ];
 
 function visibleLinks(links: GatedNavLink[]): NavLink[] {

@@ -18,6 +18,7 @@ import {
   fetchPublicNotice,
   fetchPublicNoticeAuthorities,
   fetchPublicNotices,
+  NOTICES_PATH,
   noticeDescription,
   noticeSharePath,
   readPublicNoticeFilters,
@@ -30,7 +31,7 @@ import type {
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const PAGE_TITLE = "Notice";
+const PAGE_TITLE = "Resource Materials";
 const PAGE_DESCRIPTION =
   "Official notices and circulars from the IRD, NRB, ICAN, OCR and other authorities, in one place.";
 
@@ -64,7 +65,7 @@ export async function generateMetadata({
 
   if (notice) {
     // The admin's SEO overrides win; blank ones fall back.
-    const title = notice.metaTitle || `${notice.title} | Notice`;
+    const title = notice.metaTitle || `${notice.title} | ${PAGE_TITLE}`;
     const description = notice.metaDescription || noticeDescription(notice);
     const url = noticeSharePath(notice.slug);
     return {
@@ -79,8 +80,8 @@ export async function generateMetadata({
   return {
     title: `${PAGE_TITLE} | ${SITE_NAME}`,
     description: PAGE_DESCRIPTION,
-    alternates: { canonical: "/notices" },
-    openGraph: { title: `${PAGE_TITLE} | ${SITE_NAME}`, description: PAGE_DESCRIPTION, url: "/notices" },
+    alternates: { canonical: NOTICES_PATH },
+    openGraph: { title: `${PAGE_TITLE} | ${SITE_NAME}`, description: PAGE_DESCRIPTION, url: NOTICES_PATH },
   };
 }
 

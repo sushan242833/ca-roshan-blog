@@ -36,7 +36,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     icon: FileText,
   },
   ...(FEATURES.notices
-    ? [{ label: "Notice", href: "/admin/notices", icon: Megaphone }]
+    ? [{ label: "Resource Materials", href: "/admin/notices", icon: Megaphone }]
     : []),
   { label: "Featured Insights", href: "/admin/featured", icon: Star },
   {
