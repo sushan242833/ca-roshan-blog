@@ -9,7 +9,8 @@ import type { AdminNoticeDetail } from "@/types/notice";
 
 const fetchMock = vi.fn();
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/revalidate", () => ({ revalidatePublicContent: vi.fn() }));
 vi.mock("@/components/admin/rich-text-editor", () => ({ default: () => null }));
@@ -93,6 +94,8 @@ describe("NoticeEditor", () => {
     vi.setSystemTime(NOW);
     served = LIVE;
     fetchMock.mockReset();
+    router.push.mockReset();
+    router.replace.mockReset();
     fetchMock.mockImplementation(async (path: string, init?: RequestInit) => {
       if (path.includes("authorities")) return [AUTHORITY];
       if (init?.method === "PATCH") {
@@ -149,13 +152,23 @@ describe("NoticeEditor", () => {
       expect(screen.getByText(/Scheduled: goes live on 20 Dec 2026, 10:00 AM/)).toBeInTheDocument();
     });
 
-    it("Save Changes on a draft keeps it a draft", async () => {
+    it("Save Changes on a draft keeps it a draft, in the editor", async () => {
       served = DRAFT;
       renderEditor("n1");
       await screen.findByLabelText("Posted on (Nepal time)");
       await userEvent.click(screen.getAllByRole("button", { name: "Save Changes" })[0]);
       await waitFor(() => expect(patches()).toHaveLength(1));
       expect(patches()[0]).toMatchObject({ status: "DRAFT" });
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it("Publish goes back to the notices table", async () => {
+      served = DRAFT;
+      renderEditor("n1");
+      await screen.findByLabelText("Posted on (Nepal time)");
+      await userEvent.click(screen.getAllByRole("button", { name: "Publish" })[0]);
+      await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/notices"));
+      expect(patches()[0]).toMatchObject({ status: "PUBLISHED" });
     });
 
     it("rejects a Posted on time in the past", async () => {

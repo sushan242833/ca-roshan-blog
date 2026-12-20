@@ -7,7 +7,10 @@ import { SITE_NAME } from "@/config/site.config";
 import WarmBackend from "@/components/warm-backend";
 import NoticeModalHost from "@/components/notices/notice-modal-host";
 import type { ModalNotice } from "@/components/notices/notice-modal-panel";
-import NoticeAuthorityFilter from "@/components/notices/notice-authority-filter";
+import NoticeAuthorityFilter, {
+  NoticeFilterProvider,
+  NoticeListRegion,
+} from "@/components/notices/notice-authority-filter";
 import NoticesBrowser from "@/components/notices/notices-browser";
 import { noticeTextHtml } from "@/components/notices/notice-text-html";
 import { PUBLIC_NOTICES_PER_PAGE } from "@/lib/constants";
@@ -147,15 +150,17 @@ export default async function NoticesPage({ searchParams }: { searchParams: Sear
               </p>
             </div>
           ) : (
-            <>
+            <NoticeFilterProvider active={filters.authority}>
               <NoticeAuthorityFilter authorities={authorities} active={filters.authority} />
-              <NoticesBrowser
-                data={data}
-                filters={filters}
-                authorityName={activeAuthority?.name ?? null}
-                nowIso={new Date().toISOString()}
-              />
-            </>
+              <NoticeListRegion>
+                <NoticesBrowser
+                  data={data}
+                  filters={filters}
+                  authorityName={activeAuthority?.name ?? null}
+                  nowIso={new Date().toISOString()}
+                />
+              </NoticeListRegion>
+            </NoticeFilterProvider>
           )}
         </div>
       </section>
