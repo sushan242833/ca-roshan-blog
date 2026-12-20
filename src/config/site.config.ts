@@ -65,7 +65,7 @@ const ALL_NAV_ITEMS: GatedNavItem[] = [
   {
     label: "Resources",
     children: [
-      { label: "Notices", href: "/notices", feature: "notices" },
+      { label: "Notice", href: "/notices", feature: "notices" },
       { label: "Categories", href: "/categories" },
     ],
   },

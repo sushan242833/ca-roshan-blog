@@ -12,13 +12,18 @@ function renderBrowser(query: string, data = listResponse({ pinned: [PINNED] }))
 }
 
 describe("URL state", () => {
-  it("reads only ?page; old filter parameters are ignored", () => {
+  it("reads ?page and ?authority; other old filter parameters are ignored", () => {
     expect(
       readPublicNoticeFilters(
         new URLSearchParams("search=vat&authority=IRD&format=pdf&sort=posted_desc&page=3"),
       ),
-    ).toEqual({ ...EMPTY_PUBLIC_NOTICE_FILTERS, page: 3 });
+    ).toEqual({ page: 3, authority: "ird" });
     expect(readPublicNoticeFilters(new URLSearchParams("page=-2"))).toEqual(EMPTY_PUBLIC_NOTICE_FILTERS);
+  });
+
+  it("ignores an authority that is not a valid slug", () => {
+    expect(readPublicNoticeFilters(new URLSearchParams("authority=../admin")).authority).toBe("");
+    expect(readPublicNoticeFilters(new URLSearchParams("authority=a b")).authority).toBe("");
   });
 
   it("has no filter controls", () => {
@@ -30,12 +35,27 @@ describe("URL state", () => {
     expect(screen.queryByRole("button", { name: /Filters/ })).toBeNull();
   });
 
-  it("pagination links carry only the page", () => {
+  it("pagination links keep the authority filter", () => {
     renderBrowser("authority=ird", listResponse({ total: 25 }));
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "");
     const pageLinks = hrefs.filter((href) => href.includes("page="));
     expect(pageLinks.length).toBeGreaterThan(0);
-    expect(pageLinks.every((href) => !href.includes("authority"))).toBe(true);
+    expect(pageLinks.every((href) => href.includes("authority=ird"))).toBe(true);
+  });
+
+  it("pagination links have no authority when unfiltered", () => {
+    renderBrowser("", listResponse({ total: 25 }));
+    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "");
+    expect(hrefs.filter((href) => href.includes("page=")).every((href) => !href.includes("authority"))).toBe(true);
+  });
+
+  it("filtered and empty: says so and links back to every authority", () => {
+    renderBrowser("authority=ocr", listResponse({ pinned: [], items: [], total: 0 }));
+    expect(screen.getByText("No notices from this authority yet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Show notices from every authority" })).toHaveAttribute(
+      "href",
+      "/notices",
+    );
   });
 });
 
@@ -49,7 +69,7 @@ describe("pinned section", () => {
   it("hides them on later pages", () => {
     renderBrowser("page=2", listResponse({ pinned: [PINNED], total: 11 }));
     expect(screen.queryByTestId("pinned-section")).toBeNull();
-    expect(screen.getByRole("heading", { name: "All Notices" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "All Notice" })).toBeInTheDocument();
   });
 });
 

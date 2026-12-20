@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Inbox, Pin } from "lucide-react";
 import Pagination from "@/components/blogs/pagination";
 import { PUBLIC_NOTICES_PER_PAGE } from "@/lib/constants";
@@ -39,12 +40,24 @@ function groupByMonth(items: NoticeSummary[]): MonthGroup[] {
   return groups;
 }
 
-export function NoticesEmptyState() {
+export function NoticesEmptyState({ filtered = false }: { filtered?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white px-6 py-20 text-center">
       <Inbox size={32} className="text-gray-300" aria-hidden="true" />
-      <p className="font-serif text-xl font-bold text-brand-navy">No notices yet</p>
-      <p className="text-sm text-gray-500">New notices and circulars will appear here.</p>
+      <p className="font-serif text-xl font-bold text-brand-navy">
+        {filtered ? "No notices from this authority yet" : "No notices yet"}
+      </p>
+      {filtered ? (
+        <Link
+          href="/notices"
+          scroll={false}
+          className="text-sm font-medium text-brand-teal hover:underline"
+        >
+          Show notices from every authority
+        </Link>
+      ) : (
+        <p className="text-sm text-gray-500">New notices and circulars will appear here.</p>
+      )}
     </div>
   );
 }
@@ -53,11 +66,14 @@ export function NoticesEmptyState() {
 export default function NoticesBrowser({
   data,
   filters,
+  authorityName = null,
   nowIso,
 }: {
   data: PublicNoticeListResponse;
-  /** Only `page` varies; the page has no filter controls. */
+  /** The page, and the authority the list is filtered to ("" = all). */
   filters: PublicNoticeFilters;
+  /** The filtered authority's full name, for the list heading. */
+  authorityName?: string | null;
   /** The server's clock for the "New" badge, so server and browser agree. */
   nowIso: string;
 }) {
@@ -67,7 +83,7 @@ export default function NoticesBrowser({
   const { total } = data.pagination;
 
   if (pinned.length === 0 && data.items.length === 0) {
-    return <NoticesEmptyState />;
+    return <NoticesEmptyState filtered={Boolean(filters.authority)} />;
   }
 
   const groups = groupByMonth(data.items);
@@ -98,7 +114,7 @@ export default function NoticesBrowser({
       {data.items.length > 0 && (
         <section aria-labelledby="all-notices">
           <SectionTitle>
-            <span id="all-notices">All Notices</span>
+            <span id="all-notices">{authorityName ? `Notice from ${authorityName}` : "All Notice"}</span>
           </SectionTitle>
           <div className="mt-6 space-y-10 md:mt-8">
             {groups.map((group) => (
@@ -128,6 +144,7 @@ export default function NoticesBrowser({
               totalCount={total}
               limit={PUBLIC_NOTICES_PER_PAGE}
               basePath="/notices"
+              extraParams={{ authority: filters.authority }}
             />
           </div>
           <div className="md:hidden">
@@ -136,6 +153,7 @@ export default function NoticesBrowser({
               totalCount={total}
               limit={PUBLIC_NOTICES_PER_PAGE}
               basePath="/notices"
+              extraParams={{ authority: filters.authority }}
               variant="compact"
             />
           </div>

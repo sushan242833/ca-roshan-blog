@@ -10,6 +10,7 @@ import {
   EMPTY_PUBLIC_NOTICE_FILTERS,
   capitalizeFirstLetter,
   fetchPublicNotice,
+  fetchPublicNoticeAuthorities,
   fetchPublicNotices,
 } from "@/lib/notices";
 
@@ -60,6 +61,27 @@ describe("public fetch requests", () => {
       "/v1/notices?sort=released_desc&page=3&limit=10",
       CACHED,
     );
+  });
+
+  it("list: adds the authority filter when set", async () => {
+    apiRequest.mockResolvedValue(LIST);
+    await fetchPublicNotices({ page: 1, authority: "ird" });
+    expect(apiRequest).toHaveBeenCalledWith(
+      "/v1/notices?sort=released_desc&page=1&limit=10&authority=ird",
+      CACHED,
+    );
+  });
+
+  it("authorities: asks only for those with public notices", async () => {
+    apiRequest.mockResolvedValue([]);
+    await fetchPublicNoticeAuthorities();
+    expect(apiRequest).toHaveBeenCalledWith("/v1/notice-authorities?hasNotices=true", CACHED);
+  });
+
+  it("detail: neighbours stay within the authority filter", async () => {
+    apiRequest.mockResolvedValue({ title: "n", previousSlug: null, nextSlug: null });
+    await fetchPublicNotice("vat", { authority: "nrb" });
+    expect(apiRequest).toHaveBeenCalledWith("/v1/notices/vat?sort=released_desc&authority=nrb", CACHED);
   });
 
   it("detail: neighbours in released order; cached for a deep link", async () => {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { ApiRequestError } from "@/lib/api";
-import { fetchPublicNotice } from "@/lib/notices";
+import { fetchPublicNotice, readPublicNoticeFilters } from "@/lib/notices";
 import NoticeModal, { NoticeModalStatic } from "./notice-modal";
 import type { ModalNotice, NoticeModalState } from "./notice-modal-panel";
 import { closeNotice, forgetOpenedNotice, switchNotice } from "./notice-url-state";
@@ -31,6 +31,8 @@ export default function NoticeModalHost({
 }) {
   const params = useSearchParams();
   const slug = params.get("n") ?? "";
+  // Previous/next stay within the list's authority filter, if any.
+  const authority = readPublicNoticeFilters(params).authority;
   const [attempt, setAttempt] = useState(0);
   const key = slug ? `${slug}|${attempt}` : "";
 
@@ -51,7 +53,7 @@ export default function NoticeModalHost({
   useEffect(() => {
     if (!key || loadedKey === key) return;
     const controller = new AbortController();
-    fetchPublicNotice(slug, { live: true, signal: controller.signal })
+    fetchPublicNotice(slug, { live: true, signal: controller.signal, authority })
       .then((notice) => setLoaded({ key, state: { status: "ready", notice } }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
@@ -59,7 +61,7 @@ export default function NoticeModalHost({
         setLoaded({ key, state: { status: missing ? "missing" : "error" } });
       });
     return () => controller.abort();
-  }, [key, loadedKey, slug]);
+  }, [key, loadedKey, slug, authority]);
 
   // Back button (or any other change) removed ?n=.
   useEffect(() => {
