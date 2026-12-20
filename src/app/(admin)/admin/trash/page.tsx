@@ -38,7 +38,7 @@ interface TabDefinition {
 const TABS: TabDefinition[] = [
   { key: "posts", label: "Posts", noun: "post" },
   ...(FEATURES.notices
-    ? [{ key: "notices" as const, label: "Notice", noun: "notice" }]
+    ? [{ key: "notices" as const, label: "Resource Materials", noun: "notice" }]
     : []),
 ];
 

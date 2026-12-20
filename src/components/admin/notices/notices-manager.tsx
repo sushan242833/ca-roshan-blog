@@ -233,9 +233,9 @@ function NoticesManagerInner() {
     <div className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 md:pb-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-brand-navy">Notices</h1>
+          <h1 className="font-serif text-3xl font-bold text-brand-navy">Resource Materials</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Manage notices and circulars shown on the website
+            Manage the notices and circulars shown on the website&apos;s Resource Materials page
           </p>
         </div>
         <Link

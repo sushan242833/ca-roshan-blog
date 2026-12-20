@@ -323,9 +323,9 @@ export function NoticesEmptyState({ variant, onClearFilters }: NoticesEmptyState
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-teal/10 text-brand-teal">
           <Megaphone size={24} aria-hidden="true" />
         </span>
-        <h2 className="font-serif text-xl font-bold text-brand-navy">No notices created yet</h2>
+        <h2 className="font-serif text-xl font-bold text-brand-navy">No resource materials created yet</h2>
         <p className="max-w-sm text-sm text-gray-500">
-          Notices and circulars you add here appear on the website&apos;s Notices page.
+          Notices and circulars you add here appear on the website&apos;s Resource Materials page.
         </p>
         <Link
           href="/admin/notices/new"

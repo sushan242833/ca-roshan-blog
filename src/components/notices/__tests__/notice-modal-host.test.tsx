@@ -29,7 +29,7 @@ function renderHost(props: Parameters<typeof NoticeModalHost>[0] = {}) {
 }
 
 beforeEach(() => {
-  window.history.replaceState(null, "", "/notices?page=2");
+  window.history.replaceState(null, "", "/resource-materials?page=2");
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (slug: string) =>
     modalNotice({ slug, title: `Notice ${slug}`, previousSlug: "prev-slug", nextSlug: "next-slug" }),
@@ -50,7 +50,7 @@ describe("NoticeModalHost and the URL", () => {
     const push = vi.spyOn(window.history, "pushState");
     const { rerender } = renderHost();
     act(() => openNotice("vat-return-deadline"));
-    expect(push).toHaveBeenCalledWith(null, "", "/notices?page=2&n=vat-return-deadline");
+    expect(push).toHaveBeenCalledWith(null, "", "/resource-materials?page=2&n=vat-return-deadline");
     rerender();
 
     const modal = await screen.findByTestId("notice-modal");
@@ -64,7 +64,7 @@ describe("NoticeModalHost and the URL", () => {
   it("previous/next replace the history entry; close goes back to the page", async () => {
     const replace = vi.spyOn(window.history, "replaceState");
     const back = vi.spyOn(window.history, "back").mockImplementation(() => {
-      window.history.replaceState(null, "", "/notices?page=2");
+      window.history.replaceState(null, "", "/resource-materials?page=2");
     });
     const { rerender } = renderHost();
     act(() => openNotice("first"));
@@ -73,7 +73,7 @@ describe("NoticeModalHost and the URL", () => {
     await within(modal).findByRole("heading", { name: "Notice first" });
 
     fireEvent.click(within(modal).getByRole("button", { name: /Next notice/ }));
-    expect(replace).toHaveBeenLastCalledWith(null, "", "/notices?page=2&n=next-slug");
+    expect(replace).toHaveBeenLastCalledWith(null, "", "/resource-materials?page=2&n=next-slug");
     rerender();
     expect(await screen.findByRole("heading", { name: "Notice next-slug" })).toBeInTheDocument();
 
@@ -85,7 +85,7 @@ describe("NoticeModalHost and the URL", () => {
   });
 
   it("closing a shared link removes ?n= in place", async () => {
-    window.history.replaceState(null, "", "/notices?n=shared");
+    window.history.replaceState(null, "", "/resource-materials?n=shared");
     const replace = vi.spyOn(window.history, "replaceState");
     const back = vi.spyOn(window.history, "back");
     renderHost();
@@ -93,18 +93,18 @@ describe("NoticeModalHost and the URL", () => {
     await within(modal).findByRole("heading", { name: "Notice shared" });
     fireEvent.click(within(modal).getAllByRole("button", { name: "Close" })[0]);
     expect(back).not.toHaveBeenCalled();
-    expect(replace).toHaveBeenLastCalledWith(null, "", "/notices");
+    expect(replace).toHaveBeenLastCalledWith(null, "", "/resource-materials");
   });
 
   it("shows the 404 state when the notice is gone", async () => {
-    window.history.replaceState(null, "", "/notices?n=gone");
+    window.history.replaceState(null, "", "/resource-materials?n=gone");
     fetchMock.mockRejectedValue(new ApiRequestError("Not found", 404));
     renderHost();
     expect(await screen.findByText("This notice is no longer available")).toBeInTheDocument();
   });
 });
 
-describe("deep link /notices?n=<slug>", () => {
+describe("deep link /resource-materials?n=<slug>", () => {
   const TEXT_NOTICE = modalNotice({
     slug: "filing-guidance",
     title: "Filing guidance for FY 2082/83",
@@ -115,7 +115,7 @@ describe("deep link /notices?n=<slug>", () => {
   const initialNotice = { ...TEXT_NOTICE, html: noticeTextHtml(TEXT_NOTICE.content) };
 
   it("server-rendered markup contains the notice title and its Text content", () => {
-    window.history.replaceState(null, "", "/notices?n=filing-guidance");
+    window.history.replaceState(null, "", "/resource-materials?n=filing-guidance");
     const html = renderToString(<NoticeModalHost initialNotice={initialNotice} />);
     expect(html).toContain('data-testid="notice-modal-static"');
     expect(html).toContain('role="dialog"');
@@ -124,7 +124,7 @@ describe("deep link /notices?n=<slug>", () => {
   });
 
   it("hydrates into the dialog without a gap, then moves focus into it", async () => {
-    window.history.replaceState(null, "", "/notices?n=filing-guidance");
+    window.history.replaceState(null, "", "/resource-materials?n=filing-guidance");
     const container = document.createElement("div");
     container.innerHTML = renderToString(<NoticeModalHost initialNotice={initialNotice} />);
     document.body.appendChild(container);

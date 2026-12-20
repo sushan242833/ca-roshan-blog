@@ -489,7 +489,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
           href="/admin/notices"
           className="mt-4 inline-block text-[14px] font-medium text-brand-teal-dark hover:underline"
         >
-          Back to Notices
+          Back to Resource Materials
         </Link>
       </div>
     );
@@ -561,7 +561,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
         <div className="min-w-0">
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[13px] text-[#566475]">
             <Link href="/admin/notices" className="hover:text-brand-teal-dark">
-              Notices
+              Resource Materials
             </Link>
             <span aria-hidden="true">/</span>
             <span className="truncate text-[#121c2a]">
@@ -739,7 +739,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
                 id="notice-meta-title"
                 type="text"
                 maxLength={MAX_META_TITLE_LENGTH}
-                placeholder={title.trim() ? `${title.trim()} | Notice` : undefined}
+                placeholder={title.trim() ? `${title.trim()} | Resource Materials` : undefined}
                 {...register("metaTitle")}
                 className={`${INPUT} mt-2`}
               />
@@ -915,7 +915,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
             <h2 className={CARD_HEADING}>Pin Notice</h2>
             <div className="mt-4 flex items-center justify-between gap-4">
               <span id="notice-pin-label" className="text-[14px]">
-                Pin to top of Notices page
+                Pin to top of Resource Materials page
               </span>
               <Controller
                 control={control}

@@ -139,7 +139,7 @@ describe("orderPinnedFirst", () => {
 describe("NoticesEmptyState", () => {
   it("invites creating the first notice, with a single plus icon", () => {
     render(<NoticesEmptyState variant="none" />);
-    expect(screen.getByText("No notices created yet")).toBeInTheDocument();
+    expect(screen.getByText("No resource materials created yet")).toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Create your first notice" });
     expect(link).toHaveAttribute("href", "/admin/notices/new");
     expect(link.querySelectorAll("svg")).toHaveLength(1);

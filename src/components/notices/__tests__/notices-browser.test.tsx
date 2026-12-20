@@ -51,10 +51,10 @@ describe("URL state", () => {
 
   it("filtered and empty: says so and links back to every authority", () => {
     renderBrowser("authority=ocr", listResponse({ pinned: [], items: [], total: 0 }));
-    expect(screen.getByText("No notices from this authority yet")).toBeInTheDocument();
+    expect(screen.getByText("Nothing from this authority yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Show notices from every authority" })).toHaveAttribute(
       "href",
-      "/notices",
+      "/resource-materials",
     );
   });
 });
@@ -69,7 +69,7 @@ describe("pinned section", () => {
   it("hides them on later pages", () => {
     renderBrowser("page=2", listResponse({ pinned: [PINNED], total: 11 }));
     expect(screen.queryByTestId("pinned-section")).toBeNull();
-    expect(screen.getByRole("heading", { name: "All Notice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "All Resource Materials" })).toBeInTheDocument();
   });
 });
 
@@ -87,9 +87,9 @@ describe("month timeline", () => {
 });
 
 describe("empty state", () => {
-  it("shows 'No notices yet' when there are none", () => {
+  it("shows 'Nothing yet' when there are none", () => {
     renderBrowser("", listResponse({ items: [], total: 0 }));
-    expect(screen.getByText("No notices yet")).toBeInTheDocument();
+    expect(screen.getByText("Nothing yet")).toBeInTheDocument();
     expect(screen.getByText("New notices and circulars will appear here.")).toBeInTheDocument();
   });
 });

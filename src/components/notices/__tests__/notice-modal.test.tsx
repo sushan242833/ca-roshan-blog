@@ -102,14 +102,14 @@ describe("NoticeModal formats", () => {
 });
 
 describe("NoticeModal actions", () => {
-  it("copies /notices?n=<slug> as the share link", async () => {
+  it("copies /resource-materials?n=<slug> as the share link", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     const { modal } = renderModal({ status: "ready", notice: modalNotice() });
 
     fireEvent.click(within(modal).getByRole("button", { name: "Copy link" }));
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith("Link copied"));
-    expect(writeText.mock.calls[0][0]).toMatch(/^https?:\/\/[^/]+\/notices\?n=vat-return-deadline$/);
+    expect(writeText.mock.calls[0][0]).toMatch(/^https?:\/\/[^/]+\/resource-materials\?n=vat-return-deadline$/);
   });
 
   it("disables Previous at the start and Next at the end", () => {

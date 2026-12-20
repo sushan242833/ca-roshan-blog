@@ -38,20 +38,20 @@ afterEach(() => {
 });
 
 describe("sitemap notices", () => {
-  it("lists /notices and every visible notice when the flag is on", async () => {
+  it("lists /resource-materials and every visible notice when the flag is on", async () => {
     const sitemap = await loadSitemap(true);
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls.some((url) => url.endsWith("/notices"))).toBe(true);
-    const vat = entries.find((entry) => entry.url.endsWith("/notices?n=vat-deadline"));
+    expect(urls.some((url) => url.endsWith("/resource-materials"))).toBe(true);
+    const vat = entries.find((entry) => entry.url.endsWith("/resource-materials?n=vat-deadline"));
     expect(vat?.lastModified).toEqual(new Date("2026-12-13T05:00:00.000Z"));
-    expect(urls.some((url) => url.endsWith("/notices?n=pinned-notice"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/resource-materials?n=pinned-notice"))).toBe(true);
   });
 
   it("leaves notices out, and never calls the notices API, when the flag is off", async () => {
     const sitemap = await loadSitemap(false);
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls.some((url) => url.includes("/notices"))).toBe(false);
+    expect(urls.some((url) => url.includes("/resource-materials"))).toBe(false);
     expect(apiRequest.mock.calls.some(([path]) => String(path).startsWith("/v1/notices"))).toBe(false);
   });
 });
