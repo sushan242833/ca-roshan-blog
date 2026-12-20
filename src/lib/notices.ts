@@ -15,6 +15,7 @@ import {
 import { toPublicFileUrl } from "@/lib/pdf-url";
 import type {
   NoticeAdminTab,
+  NoticeAuthority,
   NoticeDisplayStatus,
   NoticeFormat,
   NoticeMedia,
@@ -116,14 +117,19 @@ export const PUBLIC_NOTICE_API = {
 const PUBLIC_NOTICE_SORT = "released_desc";
 
 /**
- * What the public list asks the API for. The page has no filter controls, so
- * only `page` comes from the URL.
+ * What the public list asks the API for, read from the URL: the page, and the
+ * issuing authority's slug ("" = every authority).
  */
 export interface PublicNoticeFilters {
   page: number;
+  authority: string;
 }
 
-export const EMPTY_PUBLIC_NOTICE_FILTERS: PublicNoticeFilters = { page: 1 };
+export const EMPTY_PUBLIC_NOTICE_FILTERS: PublicNoticeFilters = { page: 1, authority: "" };
+
+// An authority slug as the API makes them; anything else is ignored rather
+// than sent on.
+const AUTHORITY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type ParamSource =
   | URLSearchParams
@@ -136,14 +142,20 @@ function readParam(source: ParamSource, key: string): string {
 }
 
 /**
- * Reads ?page. Filter parameters from older links (search, authority,
- * format, sort) are ignored: the page no longer has controls to show or
- * clear them.
+ * Reads ?page and ?authority. Other filter parameters from older links
+ * (search, format, sort) are ignored: the page has no controls for them.
  */
 export function readPublicNoticeFilters(source: ParamSource): PublicNoticeFilters {
+  const authority = readParam(source, "authority").toLowerCase();
   return {
     page: Math.max(1, parseInt(readParam(source, "page") || "1", 10) || 1),
+    authority: AUTHORITY_SLUG.test(authority) ? authority : "",
   };
+}
+
+/** The /notices link for one authority's notices ("" = all), on page 1. */
+export function noticesFilterPath(authority: string): string {
+  return authority ? `/notices?authority=${encodeURIComponent(authority)}` : "/notices";
 }
 
 /** The public link that opens a notice, as an absolute URL for sharing. */
@@ -152,15 +164,24 @@ export function noticeShareUrl(siteUrl: string, slug: string): string {
 }
 
 function listQuery(filters: PublicNoticeFilters, limit: number): string {
-  return new URLSearchParams({
+  const params = new URLSearchParams({
     sort: PUBLIC_NOTICE_SORT,
     page: String(filters.page),
     limit: String(limit),
-  }).toString();
+  });
+  if (filters.authority) params.set("authority", filters.authority);
+  return params.toString();
 }
 
-/** Previous/next walk the whole list in the same order, whatever the page. */
-const DETAIL_QUERY = new URLSearchParams({ sort: PUBLIC_NOTICE_SORT }).toString();
+/**
+ * Previous/next walk the whole list in the same order, whatever the page,
+ * staying within the authority filter when there is one.
+ */
+function detailQuery(authority: string): string {
+  const params = new URLSearchParams({ sort: PUBLIC_NOTICE_SORT });
+  if (authority) params.set("authority", authority);
+  return params.toString();
+}
 
 const CACHED: ApiRequestOptions = {
   next: { revalidate: NOTICES_REVALIDATE_SECONDS, tags: ["notices"] },
@@ -208,13 +229,22 @@ export async function fetchPublicNotices(
  */
 export async function fetchPublicNotice(
   slug: string,
-  options: { live?: boolean; signal?: AbortSignal } = {},
+  options: { live?: boolean; signal?: AbortSignal; authority?: string } = {},
 ): Promise<PublicNoticeDetail> {
   const notice = await apiRequest<PublicNoticeDetail>(
-    `${PUBLIC_NOTICE_API.detail(slug)}?${DETAIL_QUERY}`,
+    `${PUBLIC_NOTICE_API.detail(slug)}?${detailQuery(options.authority ?? "")}`,
     options.live ? { ...UNCACHED, signal: options.signal } : CACHED,
   );
   return withDisplayTitle(notice);
+}
+
+/**
+ * The authorities that have at least one public notice, for the filter on
+ * /notices (an authority with nothing to show gets no chip). Cached like the
+ * list, and purged with it by the admin's "notices" revalidation.
+ */
+export async function fetchPublicNoticeAuthorities(): Promise<NoticeAuthority[]> {
+  return apiRequest<NoticeAuthority[]>(`${NOTICE_API.authorities}?hasNotices=true`, CACHED);
 }
 
 /**

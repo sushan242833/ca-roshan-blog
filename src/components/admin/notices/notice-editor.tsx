@@ -732,7 +732,7 @@ export default function NoticeEditor({ noticeId }: NoticeEditorProps) {
                 id="notice-meta-title"
                 type="text"
                 maxLength={MAX_META_TITLE_LENGTH}
-                placeholder={title.trim() ? `${title.trim()} | Notices` : undefined}
+                placeholder={title.trim() ? `${title.trim()} | Notice` : undefined}
                 {...register("metaTitle")}
                 className={`${INPUT} mt-2`}
               />
