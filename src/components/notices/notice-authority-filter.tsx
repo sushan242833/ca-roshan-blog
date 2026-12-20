@@ -86,7 +86,7 @@ function isPlainClick(event: MouseEvent): boolean {
 }
 
 /**
- * /notices is dynamic, so a default <Link> prefetch stops short of the list
+ * The notices page is dynamic, so a default <Link> prefetch stops short of the list
  * itself. Once the user shows intent (hover, focus or touch) the whole
  * filtered page is prefetched, so by the click it is usually already here.
  * Not on viewport entry: that would render every authority's list for each
@@ -132,7 +132,7 @@ function FilterChip({
 
 /**
  * "All / IRD / ICAN / NRB ..." above the notice list. Real links to
- * /notices?authority=<slug>, so it works without JavaScript; choosing one
+ * /resource-materials?authority=<slug>, so it works without JavaScript; choosing one
  * always starts again at page 1. Inside a NoticeFilterProvider the chosen
  * chip lights up at once instead of when the new list arrives.
  */

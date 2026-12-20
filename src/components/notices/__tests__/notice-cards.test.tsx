@@ -76,13 +76,13 @@ describe("NoticeTimelineRow", () => {
 
   it("is a real link to the notice, and a plain click opens the popup with ?n=", () => {
     const push = vi.spyOn(window.history, "pushState");
-    window.history.replaceState(null, "", "/notices?authority=ird");
+    window.history.replaceState(null, "", "/resource-materials?authority=ird");
     renderRow();
     const link = screen.getByTestId("notice-link");
-    expect(link).toHaveAttribute("href", "/notices?n=vat-return-deadline");
+    expect(link).toHaveAttribute("href", "/resource-materials?n=vat-return-deadline");
 
     fireEvent.click(link);
-    expect(push).toHaveBeenCalledWith(null, "", "/notices?authority=ird&n=vat-return-deadline");
+    expect(push).toHaveBeenCalledWith(null, "", "/resource-materials?authority=ird&n=vat-return-deadline");
 
     push.mockClear();
     fireEvent.click(link, { metaKey: true });

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Inbox, Pin } from "lucide-react";
 import Pagination from "@/components/blogs/pagination";
 import { PUBLIC_NOTICES_PER_PAGE } from "@/lib/constants";
-import type { PublicNoticeFilters } from "@/lib/notices";
+import { NOTICES_PATH, type PublicNoticeFilters } from "@/lib/notices";
 import type { NoticeSummary, PublicNoticeListResponse } from "@/types/notice";
 import { NoticeTimelineRow, PinnedNoticeCard } from "./notice-cards";
 import { monthKey, monthLabel } from "./notice-dates";
@@ -45,11 +45,11 @@ export function NoticesEmptyState({ filtered = false }: { filtered?: boolean }) 
     <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white px-6 py-20 text-center">
       <Inbox size={32} className="text-gray-300" aria-hidden="true" />
       <p className="font-serif text-xl font-bold text-brand-navy">
-        {filtered ? "No notices from this authority yet" : "No notices yet"}
+        {filtered ? "Nothing from this authority yet" : "Nothing yet"}
       </p>
       {filtered ? (
         <Link
-          href="/notices"
+          href={NOTICES_PATH}
           scroll={false}
           className="text-sm font-medium text-brand-teal hover:underline"
         >
@@ -62,7 +62,7 @@ export function NoticesEmptyState({ filtered = false }: { filtered?: boolean }) 
   );
 }
 
-/** The list part of /notices: Pinned Notices, All Notices, pagination. */
+/** The list part of /resource-materials: Pinned Notices, All Notices, pagination. */
 export default function NoticesBrowser({
   data,
   filters,
@@ -114,7 +114,7 @@ export default function NoticesBrowser({
       {data.items.length > 0 && (
         <section aria-labelledby="all-notices">
           <SectionTitle>
-            <span id="all-notices">{authorityName ? `Notice from ${authorityName}` : "All Notice"}</span>
+            <span id="all-notices">{authorityName ? `Resource Materials from ${authorityName}` : "All Resource Materials"}</span>
           </SectionTitle>
           <div className="mt-6 space-y-10 md:mt-8">
             {groups.map((group) => (
@@ -143,7 +143,7 @@ export default function NoticesBrowser({
               currentPage={filters.page}
               totalCount={total}
               limit={PUBLIC_NOTICES_PER_PAGE}
-              basePath="/notices"
+              basePath={NOTICES_PATH}
               extraParams={{ authority: filters.authority }}
             />
           </div>
@@ -152,7 +152,7 @@ export default function NoticesBrowser({
               currentPage={filters.page}
               totalCount={total}
               limit={PUBLIC_NOTICES_PER_PAGE}
-              basePath="/notices"
+              basePath={NOTICES_PATH}
               extraParams={{ authority: filters.authority }}
               variant="compact"
             />

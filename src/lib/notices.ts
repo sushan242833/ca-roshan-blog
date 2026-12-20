@@ -24,6 +24,9 @@ import type {
   PublicNoticeListResponse,
 } from "@/types/notice";
 
+/** The public notices page. /notices redirects here (next.config.ts). */
+export const NOTICES_PATH = "/resource-materials";
+
 // Labels and badge styles for notices, in one place so the admin list, the
 // editor and (in Phase 3) the public pages all read the same values.
 
@@ -91,7 +94,7 @@ export function isNoticeAdminTab(value: string | null): value is NoticeAdminTab 
 
 /** The public link that opens a notice; stable across edits and publishing. */
 export function noticeSharePath(slug: string): string {
-  return `/notices?n=${encodeURIComponent(slug)}`;
+  return `${NOTICES_PATH}?n=${encodeURIComponent(slug)}`;
 }
 
 export const NOTICE_API = {
@@ -153,9 +156,9 @@ export function readPublicNoticeFilters(source: ParamSource): PublicNoticeFilter
   };
 }
 
-/** The /notices link for one authority's notices ("" = all), on page 1. */
+/** The notices-page link for one authority's notices ("" = all), on page 1. */
 export function noticesFilterPath(authority: string): string {
-  return authority ? `/notices?authority=${encodeURIComponent(authority)}` : "/notices";
+  return authority ? `${NOTICES_PATH}?authority=${encodeURIComponent(authority)}` : NOTICES_PATH;
 }
 
 /** The public link that opens a notice, as an absolute URL for sharing. */
@@ -240,7 +243,7 @@ export async function fetchPublicNotice(
 
 /**
  * The authorities that have at least one public notice, for the filter on
- * /notices (an authority with nothing to show gets no chip). Cached like the
+ * the public page (an authority with nothing to show gets no chip). Cached like the
  * list, and purged with it by the admin's "notices" revalidation.
  */
 export async function fetchPublicNoticeAuthorities(): Promise<NoticeAuthority[]> {

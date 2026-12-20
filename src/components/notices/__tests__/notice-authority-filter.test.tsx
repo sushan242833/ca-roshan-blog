@@ -30,8 +30,8 @@ describe("NoticeAuthorityFilter", () => {
     const ird = screen.getByRole("link", { name: "IRD" });
     const nrb = screen.getByRole("link", { name: "NRB" });
 
-    expect(all).toHaveAttribute("href", "/notices");
-    expect(ird).toHaveAttribute("href", "/notices?authority=ird");
+    expect(all).toHaveAttribute("href", "/resource-materials");
+    expect(ird).toHaveAttribute("href", "/resource-materials?authority=ird");
     expect(ird).toHaveAttribute("title", "Inland Revenue Department");
     expect(nrb).toHaveAttribute("aria-current", "page");
     expect(all).not.toHaveAttribute("aria-current");
@@ -50,7 +50,7 @@ describe("NoticeAuthorityFilter", () => {
   it("with the provider, a click navigates through the router without scrolling", () => {
     renderWithProvider("");
     fireEvent.click(screen.getByRole("link", { name: "IRD" }));
-    expect(push).toHaveBeenCalledWith("/notices?authority=ird", { scroll: false });
+    expect(push).toHaveBeenCalledWith("/resource-materials?authority=ird", { scroll: false });
   });
 
   it("leaves modifier clicks and the selected chip to the browser", () => {

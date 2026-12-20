@@ -3,7 +3,7 @@ import { apiRequest } from "@/lib/api";
 import { FEATURES } from "@/config/features";
 import { SITE_URL } from "@/config/site.config";
 import { SITEMAP_REVALIDATE_SECONDS } from "@/lib/constants";
-import { noticeSharePath, PUBLIC_NOTICE_API } from "@/lib/notices";
+import { NOTICES_PATH, noticeSharePath, PUBLIC_NOTICE_API } from "@/lib/notices";
 import type { NoticeSummary, PublicNoticeListResponse } from "@/types/notice";
 import type { PaginatedResponse, PostSummaryResponse } from "@/types/post";
 import type { CategoryResponse } from "@/types/category";
@@ -14,7 +14,7 @@ const STATIC_PATHS = [
   "/categories",
   "/about",
   ...(FEATURES.contactPage ? ["/contact"] : []),
-  ...(FEATURES.notices ? ["/notices"] : []),
+  ...(FEATURES.notices ? [NOTICES_PATH] : []),
 ];
 const SITEMAP_NOTICES_PAGE_SIZE = 50;
 // 20 pages x 50 = 1,000 notices; a guard, not an expected size.

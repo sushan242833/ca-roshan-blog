@@ -166,6 +166,13 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingRoot: process.cwd(),
 
+  // The public notices page moved to /resource-materials. Old links, search
+  // results and shared ?n=<slug> links keep working: the query string is
+  // carried over by the redirect.
+  async redirects() {
+    return [{ source: "/notices", destination: "/resource-materials", permanent: true }];
+  },
+
   // Feature flags inlined at build time so client components (e.g. the nav in
   // header.tsx) can read them. Default "0" (off) when the var is unset.
   env: {

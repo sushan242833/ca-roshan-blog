@@ -96,7 +96,7 @@ describe("POST /api/revalidate pre-checks", () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/v1\/auth\/me$/);
     expect(init.headers).toEqual({ Authorization: `Bearer ${token}` });
-    expect(revalidatePath).toHaveBeenCalledWith("/notices");
+    expect(revalidatePath).toHaveBeenCalledWith("/resource-materials");
     expect(revalidateTag).toHaveBeenCalledWith("notices", { expire: 0 });
   });
 

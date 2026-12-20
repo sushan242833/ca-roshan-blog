@@ -76,7 +76,7 @@ export default function Header() {
         {/* Desktop nav */}
         <nav
           aria-label="Main navigation"
-          className="hidden md:flex items-center gap-8"
+          className="hidden md:flex items-center gap-5 lg:gap-8 whitespace-nowrap"
         >
           {NAV_ITEMS.map((item) => {
             if (isNavGroup(item)) {

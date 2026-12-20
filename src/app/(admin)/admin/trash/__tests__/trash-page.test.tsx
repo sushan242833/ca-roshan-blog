@@ -200,7 +200,7 @@ describe("Admin Trash page", () => {
     renderPage();
 
     await screen.findByText("Old VAT guide");
-    await user.click(screen.getByRole("button", { name: "Notice" }));
+    await user.click(screen.getByRole("button", { name: "Resource Materials" }));
 
     expect(await screen.findByText("Deadline extended")).toBeInTheDocument();
     expect(within(rowFor("Deadline extended")).getByRole("button", { name: /Restore/ })).toBeEnabled();

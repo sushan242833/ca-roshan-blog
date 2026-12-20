@@ -65,7 +65,7 @@ export default function NoticeModal({ open, handoff = false, onPopupMount, ...pa
 }
 
 /**
- * The popup as plain markup, for the server render of /notices?n=<slug> (so
+ * The popup as plain markup, for the server render of /resource-materials?n=<slug> (so
  * the notice, including Text content, is in the HTML) and for the moment
  * before the dialog takes over on the client.
  */
