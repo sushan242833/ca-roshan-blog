@@ -38,7 +38,7 @@ interface TabDefinition {
 const TABS: TabDefinition[] = [
   { key: "posts", label: "Posts", noun: "post" },
   ...(FEATURES.notices
-    ? [{ key: "notices" as const, label: "Notices", noun: "notice" }]
+    ? [{ key: "notices" as const, label: "Notice", noun: "notice" }]
     : []),
 ];
 
@@ -87,6 +87,10 @@ const ENDPOINTS: Record<TrashKind, { list: string; item: (id: string) => string 
 };
 
 const EMPTY_ROWS: TrashRow[] = [];
+
+function capitalize(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
 
 const TH = "px-6 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500";
 
@@ -487,8 +491,8 @@ export default function AdminTrashPage() {
         <DeleteEntityDialog
           entityLabel={
             deleteTargets.length === 1
-              ? `${tab.label.slice(0, -1)} Permanently`
-              : `${tab.label} Permanently`
+              ? `${capitalize(tab.noun)} Permanently`
+              : `${capitalize(tab.noun)}s Permanently`
           }
           entityName={
             deleteTargets.length === 1

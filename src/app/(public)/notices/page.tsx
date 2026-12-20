@@ -7,21 +7,27 @@ import { SITE_NAME } from "@/config/site.config";
 import WarmBackend from "@/components/warm-backend";
 import NoticeModalHost from "@/components/notices/notice-modal-host";
 import type { ModalNotice } from "@/components/notices/notice-modal-panel";
+import NoticeAuthorityFilter from "@/components/notices/notice-authority-filter";
 import NoticesBrowser from "@/components/notices/notices-browser";
 import { noticeTextHtml } from "@/components/notices/notice-text-html";
 import { PUBLIC_NOTICES_PER_PAGE } from "@/lib/constants";
 import {
   fetchPublicNotice,
+  fetchPublicNoticeAuthorities,
   fetchPublicNotices,
   noticeDescription,
   noticeSharePath,
   readPublicNoticeFilters,
 } from "@/lib/notices";
-import type { PublicNoticeDetail, PublicNoticeListResponse } from "@/types/notice";
+import type {
+  NoticeAuthority,
+  PublicNoticeDetail,
+  PublicNoticeListResponse,
+} from "@/types/notice";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const PAGE_TITLE = "Notices";
+const PAGE_TITLE = "Notice";
 const PAGE_DESCRIPTION =
   "Official notices and circulars from the IRD, NRB, ICAN, OCR and other authorities, in one place.";
 
@@ -31,10 +37,13 @@ function slugParam(params: Record<string, string | string[] | undefined>): strin
 }
 
 /** The notice named by ?n=, or null when it is not (or no longer) visible. */
-async function loadNotice(slug: string): Promise<PublicNoticeDetail | null> {
+async function loadNotice(
+  slug: string,
+  authority = "",
+): Promise<PublicNoticeDetail | null> {
   if (!slug) return null;
   try {
-    return await fetchPublicNotice(slug);
+    return await fetchPublicNotice(slug, { authority });
   } catch {
     // Not visible (404) or unreachable: the page renders without a popup.
     return null;
@@ -52,7 +61,7 @@ export async function generateMetadata({
 
   if (notice) {
     // The admin's SEO overrides win; blank ones fall back.
-    const title = notice.metaTitle || `${notice.title} | Notices`;
+    const title = notice.metaTitle || `${notice.title} | Notice`;
     const description = notice.metaDescription || noticeDescription(notice);
     const url = noticeSharePath(notice.slug);
     return {
@@ -86,13 +95,20 @@ export default async function NoticesPage({ searchParams }: { searchParams: Sear
   };
   let loadFailed = false;
 
-  const [listResult, notice] = await Promise.all([
+  const [listResult, notice, authorities] = await Promise.all([
     fetchPublicNotices(filters).then(
       (value) => ({ ok: true as const, value }),
       (error: unknown) => ({ ok: false as const, error }),
     ),
-    loadNotice(slug),
+    loadNotice(slug, filters.authority),
+    // The filter is optional: without the list, the page simply has no filter.
+    fetchPublicNoticeAuthorities().catch((error: unknown): NoticeAuthority[] => {
+      console.error("Failed to fetch notice authorities:", error);
+      return [];
+    }),
   ]);
+  const activeAuthority =
+    authorities.find((authority) => authority.slug === filters.authority) ?? null;
 
   if (listResult.ok) {
     data = listResult.value;
@@ -131,11 +147,15 @@ export default async function NoticesPage({ searchParams }: { searchParams: Sear
               </p>
             </div>
           ) : (
-            <NoticesBrowser
-              data={data}
-              filters={filters}
-              nowIso={new Date().toISOString()}
-            />
+            <>
+              <NoticeAuthorityFilter authorities={authorities} active={filters.authority} />
+              <NoticesBrowser
+                data={data}
+                filters={filters}
+                authorityName={activeAuthority?.name ?? null}
+                nowIso={new Date().toISOString()}
+              />
+            </>
           )}
         </div>
       </section>
