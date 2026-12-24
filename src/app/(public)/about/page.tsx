@@ -3,7 +3,9 @@ import Image from "next/image";
 import { MapPin, Briefcase, BadgeCheck } from "lucide-react";
 import PostImagePlaceholder from "@/components/posts/post-image-placeholder";
 import { ABOUT_CONTENT } from "@/content/about";
-import { SITE_NAME } from "@/config/site.config";
+import { FACEBOOK_URL, LINKEDIN_URL, SITE_NAME } from "@/config/site.config";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/seo";
+import { buildPersonSchema, serializeJsonLd } from "@/lib/structured-data";
 
 export const dynamic = "force-static";
 
@@ -14,12 +16,17 @@ export function generateMetadata(): Metadata {
     about.seoDescription ?? about.bio?.split(/(?<=[.!?])\s/)[0];
 
   return {
-    title: about.seoTitle ?? `About | ${SITE_NAME}`,
+    // seoTitle is a complete title already, so the site-name template is skipped.
+    title: about.seoTitle ? { absolute: about.seoTitle } : "About",
     description,
     alternates: { canonical: "/about" },
-    openGraph: about.ogImageUrl
-      ? { images: [{ url: about.ogImageUrl }] }
-      : undefined,
+    openGraph: {
+      ...OG_BASE,
+      type: "profile",
+      url: "/about",
+      description,
+      images: [about.ogImageUrl ? { url: about.ogImageUrl } : DEFAULT_OG_IMAGE],
+    },
   };
 }
 
@@ -27,8 +34,21 @@ export default function AboutPage() {
   const name = about.name || SITE_NAME;
   const bio = about.bio;
 
+  const personSchema = buildPersonSchema({
+    name,
+    jobTitle: about.qualification,
+    description: about.bio,
+    image: about.avatarUrl,
+    location: about.location,
+    sameAs: [LINKEDIN_URL, FACEBOOK_URL],
+  });
+
   return (
     <div className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }}
+      />
       <section className="py-12 md:py-16">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 md:grid-cols-[300px_1fr]">
           {/* Left column */}

@@ -5,7 +5,11 @@ import { SITE_URL } from "@/config/site.config";
 import { SITEMAP_REVALIDATE_SECONDS } from "@/lib/constants";
 import { NOTICES_PATH, noticeSharePath, PUBLIC_NOTICE_API } from "@/lib/notices";
 import type { NoticeSummary, PublicNoticeListResponse } from "@/types/notice";
-import type { PaginatedResponse, PostSummaryResponse } from "@/types/post";
+import type {
+  ChapterManifestEntry,
+  PaginatedResponse,
+  PostSummaryResponse,
+} from "@/types/post";
 import type { CategoryResponse } from "@/types/category";
 
 const STATIC_PATHS = [
@@ -74,8 +78,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Each backend fetch degrades independently: if the API is unreachable at
   // build/request time the sitemap still serves the static entries.
+  // Kept for the chapter entries below, which share their post's lastModified.
+  const postUpdatedAt = new Map<string, Date>();
   try {
     const posts = await fetchAllPublishedPosts();
+    for (const post of posts) postUpdatedAt.set(post.slug, new Date(post.updatedAt));
     entries.push(
       ...posts.map((post) => ({
         url: `${SITE_URL}/blogs/${post.slug}`,
@@ -84,6 +91,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
   } catch (err) {
     console.error("Sitemap: failed to fetch posts:", err);
+  }
+
+  // Each chapter of a paginated post is its own page with its own canonical
+  // URL, so it is listed too; otherwise crawlers only find the chapters by
+  // following links from the post's contents page.
+  try {
+    const manifest = await apiRequest<ChapterManifestEntry[]>(
+      "/v1/posts/chapter-manifest",
+      { next: { revalidate: SITEMAP_REVALIDATE_SECONDS } },
+    );
+    entries.push(
+      ...manifest.flatMap(({ slug, chapterIds }) => {
+        const lastModified = postUpdatedAt.get(slug);
+        return chapterIds.map((chapterId) => ({
+          url: `${SITE_URL}/blogs/${slug}/${chapterId}`,
+          ...(lastModified ? { lastModified } : {}),
+        }));
+      }),
+    );
+  } catch (err) {
+    console.error("Sitemap: failed to fetch chapter manifest:", err);
   }
 
   try {

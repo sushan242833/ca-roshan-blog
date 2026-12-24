@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Toaster } from "sonner";
 
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/config/site.config";
+import { OG_BASE } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -31,10 +32,12 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: SITE_NAME,
+  // Child pages give only their own title ("Contact"); the template appends the
+  // site name. A page that needs the exact string uses { absolute: ... }.
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_TAGLINE,
   openGraph: {
-    siteName: SITE_NAME,
+    ...OG_BASE,
     type: "website",
   },
   twitter: {

@@ -9,7 +9,7 @@ const PAGE_SUBTITLE =
   "updates, and strategic advisory articles curated by industry experts.";
 
 export const metadata: Metadata = {
-  title: `Categories | CA Roshan`,
+  title: "Categories",
   description: PAGE_SUBTITLE,
   alternates: { canonical: "/categories" },
 };

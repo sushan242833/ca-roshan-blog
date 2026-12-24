@@ -13,7 +13,9 @@ import { CONTENT_REVALIDATE_SECONDS } from "@/lib/constants";
 import { fetchChapterIndex } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/config/site.config";
 import { htmlToPlainText } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/seo";
 import WarmBackend from "@/components/warm-backend";
+import ViewTracker from "@/components/blogs/view-tracker";
 import type {
   ChapterIndexResponse,
   PostDetailResponse,
@@ -46,24 +48,30 @@ export async function generateMetadata({
   const { slug } = await params;
   try {
     const post = await fetchChapterIndex(slug);
-    const title = `${post.metaTitle ?? post.title} | ${SITE_NAME}`;
+    const pageTitle = post.metaTitle ?? post.title;
+    // The root layout's template appends the site name to `title`; the social
+    // titles are not templated, so they carry it explicitly.
+    const title = `${pageTitle} | ${SITE_NAME}`;
     const description =
       post.metaDescription ??
       (post.excerpt ? htmlToPlainText(post.excerpt) : undefined);
     const images = post.featuredImage?.url
       ? [{ url: post.featuredImage.url, alt: post.title }]
-      : [];
+      : [DEFAULT_OG_IMAGE];
 
     return {
-      title,
+      title: pageTitle,
       description,
       alternates: { canonical: `/blogs/${slug}` },
       openGraph: {
+        ...OG_BASE,
         type: "article",
+        url: `/blogs/${slug}`,
         title,
         description,
         images,
         publishedTime: post.publishedAt ?? undefined,
+        modifiedTime: post.updatedAt,
         authors: post.author?.name ? [post.author.name] : undefined,
       },
       twitter: {
@@ -75,7 +83,7 @@ export async function generateMetadata({
     };
   } catch {
     return {
-      title: `Article | ${SITE_NAME}`,
+      title: "Article",
       alternates: { canonical: `/blogs/${slug}` },
     };
   }
@@ -146,6 +154,7 @@ export default async function ArticlePage({ params }: PageProps) {
       <div>
         {jsonLd}
         <WarmBackend />
+        <ViewTracker slug={slug} />
         <ArticleView post={post} shareUrl={`${SITE_URL}/blogs/${slug}`} />
         {relatedSection}
       </div>
@@ -156,6 +165,7 @@ export default async function ArticlePage({ params }: PageProps) {
     <div className="bg-white text-[#121c2a]">
       {jsonLd}
       <WarmBackend />
+      <ViewTracker slug={slug} />
       <ChapterHub index={index} basePath={`/blogs/${slug}`} />
       {relatedSection}
     </div>

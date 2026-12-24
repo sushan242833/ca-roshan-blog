@@ -51,8 +51,8 @@ export async function generateMetadata({
 
   return {
     title: trimmedSearch
-      ? `Search results for "${trimmedSearch}" | CA Roshan`
-      : "All Articles | CA Roshan",
+      ? `Search results for "${trimmedSearch}"`
+      : "All Articles",
     description: PAGE_SUBTITLE,
     alternates: { canonical: buildCanonical(trimmedSearch, category, page) },
     // Search result pages are noindex (unbounded, low-value for the index) but

@@ -76,6 +76,48 @@ export function buildBreadcrumbSchema(crumbs: Breadcrumb[]) {
   };
 }
 
+// The home page: tells search engines the site's name (shown above results in
+// place of the bare domain) and that it is one site.
+export function buildWebSiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+  };
+}
+
+export interface PersonSchemaInput {
+  name: string;
+  jobTitle?: string | null;
+  description?: string | null;
+  image?: string | null;
+  location?: string | null;
+  sameAs?: string[];
+}
+
+// The About page: who writes the articles. Every field is shown on that page
+// (name, qualification, location, photo, bio) or linked from the footer
+// (sameAs profiles). For finance content Google weighs visible author
+// expertise, and this ties the articles' byline to a real, credentialed person.
+export function buildPersonSchema(person: PersonSchemaInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: person.name,
+    url: `${SITE_URL}/about`,
+    ...(person.jobTitle ? { jobTitle: person.jobTitle } : {}),
+    ...(person.description ? { description: person.description } : {}),
+    ...(person.image
+      ? { image: new URL(person.image, SITE_URL).toString() }
+      : {}),
+    ...(person.location
+      ? { address: { "@type": "PostalAddress", addressLocality: person.location } }
+      : {}),
+    ...(person.sameAs?.length ? { sameAs: person.sameAs } : {}),
+  };
+}
+
 export function serializeJsonLd(schema: unknown): string {
   return JSON.stringify(schema).replace(/</g, "\\u003c");
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Footer from "@/components/layout/footer";
 import Header from "@/components/layout/header";
+import SiteAnalytics from "@/components/site-analytics";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -16,6 +17,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      {/* The only place analytics is rendered: admin, login and unsubscribe
+          pages sit outside this layout and never load it. */}
+      <SiteAnalytics />
     </div>
   );
 }

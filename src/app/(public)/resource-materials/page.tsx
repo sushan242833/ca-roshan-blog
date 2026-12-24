@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { FEATURES } from "@/config/features";
 import { SITE_NAME } from "@/config/site.config";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/seo";
 import WarmBackend from "@/components/warm-backend";
 import NoticeModalHost from "@/components/notices/notice-modal-host";
 import type { ModalNotice } from "@/components/notices/notice-modal-panel";
@@ -65,23 +66,30 @@ export async function generateMetadata({
 
   if (notice) {
     // The admin's SEO overrides win; blank ones fall back.
+    // A complete title already, so the root site-name template is skipped.
     const title = notice.metaTitle || `${notice.title} | ${PAGE_TITLE}`;
     const description = notice.metaDescription || noticeDescription(notice);
     const url = noticeSharePath(notice.slug);
     return {
-      title,
+      title: { absolute: title },
       description,
       alternates: { canonical: url },
-      openGraph: { type: "article", title, description, url, siteName: SITE_NAME },
+      openGraph: { ...OG_BASE, type: "article", title, description, url, images: [DEFAULT_OG_IMAGE] },
       twitter: { card: "summary", title, description },
     };
   }
 
   return {
-    title: `${PAGE_TITLE} | ${SITE_NAME}`,
+    title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     alternates: { canonical: NOTICES_PATH },
-    openGraph: { title: `${PAGE_TITLE} | ${SITE_NAME}`, description: PAGE_DESCRIPTION, url: NOTICES_PATH },
+    openGraph: {
+      ...OG_BASE,
+      title: `${PAGE_TITLE} | ${SITE_NAME}`,
+      description: PAGE_DESCRIPTION,
+      url: NOTICES_PATH,
+      images: [DEFAULT_OG_IMAGE],
+    },
   };
 }
 

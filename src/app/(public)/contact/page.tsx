@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import ContactForm from "@/components/contact/contact-form";
 import { FEATURES } from "@/config/features";
-import { CONTACT_EMAIL, SITE_NAME } from "@/config/site.config";
+import { CONTACT_EMAIL } from "@/config/site.config";
 
 export const metadata: Metadata = {
-  title: `Contact | ${SITE_NAME}`,
+  title: "Contact",
   description:
     "Get in touch with CA Roshan for expert tax and financial advisory services in Nepal.",
   alternates: { canonical: "/contact" },

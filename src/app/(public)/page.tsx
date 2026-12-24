@@ -6,12 +6,15 @@ import { apiRequest } from "@/lib/api";
 import { CONTENT_REVALIDATE_SECONDS } from "@/lib/constants";
 import { ArrowRightIcon } from "@/components/icons";
 import WarmBackend from "@/components/warm-backend";
+import { SITE_NAME } from "@/config/site.config";
+import { buildWebSiteSchema, serializeJsonLd } from "@/lib/structured-data";
 import HeroSection from "@/components/home/hero-section";
 import FeaturedCarousel from "@/components/home/featured-carousel";
 import type { PaginatedResponse, PostSummaryResponse } from "@/types/post";
 
 export const metadata: Metadata = {
-  title: "Home | CA Roshan",
+  // "Home" carries no search value; lead with the name, then what the site is.
+  title: { absolute: `${SITE_NAME} | Tax, Finance & Policy Insights for Nepal` },
   description:
     "Expert analysis and actionable insights designed for financial professionals, business owners, and corporate leaders navigating the evolving economic landscape in Nepal.",
   alternates: { canonical: "/" },
@@ -70,6 +73,10 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildWebSiteSchema()) }}
+      />
       {/* Wakes the Render free-tier backend in parallel with rendering. Renders
           nothing and fails silently. */}
       <WarmBackend />

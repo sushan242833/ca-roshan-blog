@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import path from "path";
 import { CLOUDINARY_ORIGIN, LOCAL_UPLOADS_NOTE, resolveFilesProxy } from "./src/lib/files-proxy";
+import { UMAMI_HOST_URL, UMAMI_SCRIPT_ORIGIN, umamiWebsiteId } from "./src/lib/umami";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 // Safely extract the origin (protocol + hostname + port) from an arbitrary URL
@@ -112,6 +113,17 @@ if (apiOrigin) connectSources.push(apiOrigin);
 // violations. Not added in production (no HMR there).
 if (!isProduction) connectSources.push("ws:", "wss:", ...LOCAL_DEV_ORIGINS);
 
+// Umami Cloud analytics (src/components/site-analytics.tsx), only when a
+// website ID is set: the tracker script's exact origin in script-src and the
+// exact address it sends to in connect-src. Nothing else is loosened.
+const scriptSources = isProduction
+  ? ["'self'", "'unsafe-inline'"]
+  : ["'self'", "'unsafe-eval'", "'unsafe-inline'"];
+if (umamiWebsiteId(process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID)) {
+  scriptSources.push(UMAMI_SCRIPT_ORIGIN);
+  connectSources.push(UMAMI_HOST_URL);
+}
+
 const csp = [
   "default-src 'self'",
   // 'unsafe-inline' is required in production too: the App Router bootstraps
@@ -119,9 +131,7 @@ const csp = [
   // alone blocks hydration entirely (pages freeze on their SSR output).
   // Dropping it would require per-request nonces via middleware, which forces
   // all pages — including the static/ISR public pages — to render dynamically.
-  isProduction
-    ? "script-src 'self' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+  `script-src ${scriptSources.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   `img-src ${imgSources.join(" ")}`,

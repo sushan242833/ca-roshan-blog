@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import ChapterView from "@/components/blogs/chapter-view";
 import PreviewBanner from "@/components/blogs/preview-banner";
 import { apiRequest } from "@/lib/api";
-import { SITE_NAME } from "@/config/site.config";
 import type {
   ChapterDetailResponse,
   ChapterIndexResponse,
@@ -11,7 +10,7 @@ import type {
 } from "@/types/post";
 
 export const metadata: Metadata = {
-  title: `Chapter Preview | ${SITE_NAME}`,
+  title: "Chapter Preview",
   robots: { index: false, follow: false },
 };
 

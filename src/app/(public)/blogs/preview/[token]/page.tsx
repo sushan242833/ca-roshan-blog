@@ -3,11 +3,10 @@ import ArticleView from "@/components/blogs/article-view";
 import ChapterHub from "@/components/blogs/chapter-hub";
 import PreviewBanner from "@/components/blogs/preview-banner";
 import { apiRequest } from "@/lib/api";
-import { SITE_NAME } from "@/config/site.config";
 import type { ChapterIndexResponse, PostDetailResponse } from "@/types/post";
 
 export const metadata: Metadata = {
-  title: `Post Preview | ${SITE_NAME}`,
+  title: "Post Preview",
   robots: { index: false, follow: false },
 };
 

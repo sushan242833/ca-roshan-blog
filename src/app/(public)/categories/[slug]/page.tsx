@@ -22,13 +22,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const categories = await apiRequest<CategoryResponse[]>("/v1/categories");
     const category = categories.find((c) => c.slug === slug);
-    if (!category) return { title: "Category | CA Roshan" };
+    if (!category) return { title: "Category" };
+    const description =
+      category.description?.trim() ||
+      `Articles on ${category.name} in Nepal: analysis, updates and practical guidance.`;
     return {
-      title: `${category.name} | CA Roshan`,
+      title: category.name,
+      description,
       alternates: { canonical: `/categories/${slug}` },
     };
   } catch {
-    return { title: "Category | CA Roshan" };
+    return { title: "Category" };
   }
 }
 

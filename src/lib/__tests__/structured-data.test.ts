@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
+  buildPersonSchema,
+  buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/structured-data";
 
@@ -76,5 +78,38 @@ describe("serializeJsonLd", () => {
   it("round-trips to the same object", () => {
     const schema = buildArticleSchema(post);
     expect(JSON.parse(serializeJsonLd(schema))).toEqual(schema);
+  });
+});
+
+describe("buildPersonSchema", () => {
+  it("describes the author with an absolute image URL and profile links", () => {
+    const schema = buildPersonSchema({
+      name: "Roshan Poudel",
+      jobTitle: "Chartered Accountant (CA)",
+      image: "/about/roshan-about.webp",
+      location: "Kathmandu, Nepal",
+      sameAs: ["https://www.linkedin.com/in/example/"],
+    });
+    expect(schema["@type"]).toBe("Person");
+    expect(schema.url).toMatch(/\/about$/);
+    expect(schema.image).toMatch(/^https?:\/\/.+\/about\/roshan-about\.webp$/);
+    expect(schema.address).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Kathmandu, Nepal",
+    });
+    expect(schema.sameAs).toEqual(["https://www.linkedin.com/in/example/"]);
+  });
+
+  it("omits fields it has no value for", () => {
+    const schema = buildPersonSchema({ name: "Roshan Poudel", sameAs: [] });
+    for (const key of ["jobTitle", "image", "address", "sameAs", "description"]) {
+      expect(key in schema).toBe(false);
+    }
+  });
+});
+
+describe("buildWebSiteSchema", () => {
+  it("names the site", () => {
+    expect(buildWebSiteSchema()).toMatchObject({ "@type": "WebSite", name: "CA Roshan" });
   });
 });
