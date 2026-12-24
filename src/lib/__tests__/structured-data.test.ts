@@ -48,6 +48,32 @@ describe("buildArticleSchema", () => {
   });
 });
 
+describe("buildArticleSchema for posts that require login", () => {
+  it("says nothing about access for a free post", () => {
+    const schema = buildArticleSchema({ ...post, requiresLogin: false });
+    expect("isAccessibleForFree" in schema).toBe(false);
+    expect("hasPart" in schema).toBe(false);
+  });
+
+  it("marks a locked article not free, with hasPart naming the locked section", () => {
+    const schema = buildArticleSchema({ ...post, requiresLogin: true, locked: true });
+    expect(schema).toMatchObject({
+      isAccessibleForFree: false,
+      hasPart: {
+        "@type": "WebPageElement",
+        isAccessibleForFree: false,
+        cssSelector: ".locked-content",
+      },
+    });
+  });
+
+  it("omits hasPart on a page without the locked section (a guide's contents page)", () => {
+    const schema = buildArticleSchema({ ...post, requiresLogin: true, locked: false });
+    expect(schema).toMatchObject({ isAccessibleForFree: false });
+    expect("hasPart" in schema).toBe(false);
+  });
+});
+
 describe("buildBreadcrumbSchema", () => {
   it("numbers the trail from one, in order", () => {
     const schema = buildBreadcrumbSchema([

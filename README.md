@@ -32,6 +32,7 @@ Copy `.env.example` to `.env` and fill it in. All of these are read at build tim
 | `NEXT_PUBLIC_SITE_URL` | Yes | Public origin of this site, no trailing slash. Used for the sitemap, robots and canonical/OG URLs. |
 | `CLOUDINARY_CLOUD_NAME` | On Vercel: yes. Locally: optional | The Cloudinary cloud the backend uploads to. Same name and value as the backend's `CLOUDINARY_CLOUD_NAME` for the same environment (staging and production may differ). When set, PDFs are linked as `/files/…` on this site and proxied to `res.cloudinary.com/<cloud>/raw/upload/…`; a wrong value makes every PDF link return 404. When unset locally, the app runs in local uploads mode: no `/files/` proxy, files come from the backend's `/uploads`, and dev/build print a note saying so. When unset on Vercel, the build fails. Read only by `next.config.ts` (via `src/lib/files-proxy.ts`) and never exposed to the browser. Never add `CLOUDINARY_API_KEY` or `CLOUDINARY_API_SECRET` to the frontend. |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | No | Umami Cloud website ID. When set, the public pages load the Umami tracker and the CSP allows exactly `https://cloud.umami.is` (script) and `https://gateway.umami.is` (data). When unset or blank, no tracker is rendered and the CSP is unchanged. Set it in the Vercel production environment only. |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | With reader login: yes | OAuth 2.0 Web client ID for the "Continue with Google" button; the same value as the backend's `GOOGLE_CLIENT_ID`. Add the site's origin to Authorized JavaScript origins in Google Cloud Console (for local work, both `http://localhost` and `http://localhost:3000`). Without it the sign-in box says sign-in is unavailable. |
 
 ## Analytics and the view counter
 
@@ -49,6 +50,18 @@ Copy `.env.example` to `.env` and fill it in. All of these are read at build tim
 - Browsers signed in to admin (the `ca_roshan_session` cookie, checked by `src/lib/admin-session.ts`) are not counted.
 - It is deliberately not inside `ArticleView`, `ChapterHub` or `ChapterView`, which draft previews also render.
 
+## Reader login
+
+Behind `FEATURE_FLAG_READER_LOGIN` (both apps). Posts the admin marks **Requires login** show a preview, and visitors continue with Google to read the rest.
+
+- **The lock is the backend's.** Public article pages stay statically generated, and the backend's public API only ever returns the preview (about 150 words, never more than 25%), or for a long guide the contents page and the first chapter. So the full text is never in the page source or the Vercel cache. Locked chapter pages are `noindex` and left out of the sitemap, and the Article structured data carries `isAccessibleForFree: false` with a `hasPart` pointing at `.locked-content`.
+- **Sign-in.** `src/components/reader/reader-login-prompt.tsx` loads `https://accounts.google.com/gsi/client` only on pages that show the prompt and renders Google's own button with a JavaScript callback. The ID token goes to `POST /v1/reader/login`, which returns an opaque session token. Next to the button the reader is told that we store their name, email and which locked posts they read, with a link to `/privacy` (that page comes in a later step). The newsletter box is separate and unticked.
+- **In-app browsers.** Google blocks sign-in inside the Facebook, Messenger, Instagram and LinkedIn browsers, so there the prompt says "Open this page in Chrome or Safari to sign in" with a copy-link button instead.
+- **After sign-in.** `src/components/reader/locked-content.tsx` fetches the full post or chapter from the backend's reader routes and renders it with the same pipeline as `ArticleView`/`ChapterView` (`src/lib/article-html.ts`), loaded with `import()` only then.
+- **Session.** Kept in `localStorage` (`src/lib/reader-session.ts`), sent as a Bearer header, never a cookie. Any 401 clears it and shows the prompt again. `/account` (noindex) shows the name and email, with Sign out and Delete my account; a newsletter subscription is kept. A small account link appears in the header only while signed in.
+- **Headers (flag on only).** The CSP gains exactly `https://accounts.google.com/gsi/client` (script-src), `https://accounts.google.com/gsi/` (frame-src, connect-src) and `https://accounts.google.com/gsi/style` (style-src). Following Google's setup guide, every page sends `Cross-Origin-Opener-Policy: same-origin-allow-popups` (needed when the browser does not use FedCM), and in development only `Referrer-Policy` is `no-referrer-when-downgrade` so the button works on `http://localhost`. Production keeps `strict-origin-when-cross-origin`.
+- No reader name or email is ever sent to Umami.
+
 ## Feature flags
 
 Flags follow the `FEATURE_FLAG_*` convention: the string `"1"` turns a feature **on**; `"0"` or an unset variable turns it **off** (the default). Flags are read only through `src/config/features.ts` — never `process.env` directly in components.
@@ -57,6 +70,7 @@ Flags follow the `FEATURE_FLAG_*` convention: the string `"1"` turns a feature *
 | --- | --- | --- | --- |
 | `FEATURE_FLAG_CONTACT_PAGE` | `0` (off) | `1` = on, `0`/unset = off | Shows the Contact nav link, renders `/contact` (otherwise 404), and lists `/contact` in the sitemap. |
 | `FEATURE_FLAG_NOTICES` | `0` (off) | `1` = on, `0`/unset = off | Shows the Notices admin nav item and renders `/admin/notices`, `/admin/notices/new` and `/admin/notices/[id]/edit`; shows the public Notices nav link, `/notices` and the home "Latest Notices" strip, and lists `/notices` and each notice in the sitemap (otherwise all 404 or hidden). |
+| `FEATURE_FLAG_READER_LOGIN` | `0` (off) | `1` = on, `0`/unset = off | Shows the "Requires login" switch in the post editor, the `/account` page and the header account link, and adds Google Identity Services to the CSP. Turn the backend flag on at the same time: the backend decides which posts are locked. |
 
 **Build-time (frontend).** The value is inlined at build via the `env` mapping in `next.config.ts`, so flipping the frontend half requires a **rebuild** (`npm run build`), not just a restart. The matching **backend** flag (`FEATURE_FLAG_CONTACT_PAGE`, which gates `POST /api/v1/contact`) is read at **runtime** and only needs a restart. Set both `.env` files to the same value. The same applies to `FEATURE_FLAG_NOTICES`: the backend flag mounts the `/api/v1/notices`, `/api/v1/notice-authorities` and admin notice routes, so turn both on together.
 

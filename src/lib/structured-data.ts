@@ -1,5 +1,6 @@
 import { SITE_NAME, SITE_URL } from "@/config/site.config";
 import { htmlToPlainText } from "@/lib/format";
+import { LOCKED_CONTENT_CLASS } from "@/lib/constants";
 
 interface StructuredDataAuthor {
   name: string;
@@ -19,6 +20,10 @@ export interface ArticleSchemaInput {
   updatedAt: string;
   author?: StructuredDataAuthor | null;
   featuredImage?: StructuredDataImage | null;
+  /** The post requires login: not free to read in full. */
+  requiresLogin?: boolean;
+  /** This page renders the locked section (a short post's preview + prompt). */
+  locked?: boolean;
 }
 
 export interface Breadcrumb {
@@ -58,6 +63,24 @@ export function buildArticleSchema(post: ArticleSchemaInput) {
     },
     // Only when the page actually shows one.
     ...(post.featuredImage?.url ? { image: [post.featuredImage.url] } : {}),
+    // Google's markup for content behind a login: the article is not free,
+    // and hasPart names the element that holds the locked part, so the
+    // difference between what a crawler and a reader see is declared rather
+    // than mistaken for cloaking. hasPart only where that element exists.
+    ...(post.requiresLogin
+      ? {
+          isAccessibleForFree: false,
+          ...(post.locked
+            ? {
+                hasPart: {
+                  "@type": "WebPageElement",
+                  isAccessibleForFree: false,
+                  cssSelector: `.${LOCKED_CONTENT_CLASS}`,
+                },
+              }
+            : {}),
+        }
+      : {}),
   };
 }
 

@@ -41,6 +41,9 @@ export interface PostSummaryResponse {
   showInHero: boolean;
   // The home page Featured Insights slot (1-6) this post holds, or null.
   featuredPosition: number | null;
+  // "Requires login": the public API returns a preview and readers sign in
+  // with Google for the rest. Always false while reader login is off.
+  requiresLogin: boolean;
   category: TaxonomyResponse | null;
   categories: TaxonomyResponse[];
   tags: TaxonomyResponse[];
@@ -54,6 +57,9 @@ export interface PostSummaryResponse {
 
 export interface PostDetailResponse extends PostSummaryResponse {
   content: string;
+  // True when `content` is only the preview of a post that requires login.
+  // Absent on responses built before reader login existed.
+  locked?: boolean;
 }
 
 export interface PreviewTokenResponse {
@@ -89,6 +95,8 @@ export interface ChapterIndexResponse extends PostSummaryResponse {
   totalChapters: number;
   chapters: ChapterSummary[];
   content: string | null;
+  // True when `content` is a locked short post's preview.
+  locked?: boolean;
 }
 
 // GET /v1/posts/chapter-manifest — every published, paginated post's slug and
@@ -97,6 +105,8 @@ export interface ChapterIndexResponse extends PostSummaryResponse {
 export interface ChapterManifestEntry {
   slug: string;
   chapterIds: string[];
+  // Locked post: only the first chapter is free, so only it is in the sitemap.
+  requiresLogin?: boolean;
 }
 
 // GET /v1/posts/:slug/chapters/:chapterId
@@ -111,6 +121,8 @@ export interface ChapterDetailResponse extends PostSummaryResponse {
   };
   prev: ChapterSummary | null;
   next: ChapterSummary | null;
+  // True when chapter.html was withheld because the post requires login.
+  locked?: boolean;
 }
 
 // GET/PUT /v1/admin/featured-posts — always FEATURED_SLOT_COUNT entries, in

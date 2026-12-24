@@ -102,9 +102,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { next: { revalidate: SITEMAP_REVALIDATE_SECONDS } },
     );
     entries.push(
-      ...manifest.flatMap(({ slug, chapterIds }) => {
+      ...manifest.flatMap(({ slug, chapterIds, requiresLogin }) => {
         const lastModified = postUpdatedAt.get(slug);
-        return chapterIds.map((chapterId) => ({
+        // A locked post's chapters after the first are noindex: list only
+        // the free first chapter.
+        const listed = requiresLogin ? chapterIds.slice(0, 1) : chapterIds;
+        return listed.map((chapterId) => ({
           url: `${SITE_URL}/blogs/${slug}/${chapterId}`,
           ...(lastModified ? { lastModified } : {}),
         }));

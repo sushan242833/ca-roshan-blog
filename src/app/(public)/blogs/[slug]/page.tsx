@@ -133,7 +133,7 @@ export default async function ArticlePage({ params }: PageProps) {
     buildBreadcrumbSchema([
       { name: "Home", path: "/" },
       { name: "Blogs", path: "/blogs" },
-      { name: index.title, path: `/blogs/${encodeURIComponent(slug)}` },
+      { name: index.title, path: `/blogs/${encodeURIComponent(index.slug)}` },
     ]),
   ];
 
@@ -154,7 +154,7 @@ export default async function ArticlePage({ params }: PageProps) {
       <div>
         {jsonLd}
         <WarmBackend />
-        <ViewTracker slug={slug} />
+        <ViewTracker slug={index.slug} />
         <ArticleView post={post} shareUrl={`${SITE_URL}/blogs/${slug}`} />
         {relatedSection}
       </div>
@@ -165,7 +165,7 @@ export default async function ArticlePage({ params }: PageProps) {
     <div className="bg-white text-[#121c2a]">
       {jsonLd}
       <WarmBackend />
-      <ViewTracker slug={slug} />
+      <ViewTracker slug={index.slug} />
       <ChapterHub index={index} basePath={`/blogs/${slug}`} />
       {relatedSection}
     </div>

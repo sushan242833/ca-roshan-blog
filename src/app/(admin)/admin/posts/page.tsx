@@ -44,6 +44,7 @@ import DeleteEntityDialog from "@/components/admin/delete-entity-dialog";
 import PublishPostDialog from "@/components/admin/publish-post-dialog";
 import AdminPagination from "@/components/admin/admin-pagination";
 import PostStatusBadge from "@/components/admin/post-status-badge";
+import LockLabel from "@/components/posts/lock-label";
 import { useDebouncedValue } from "@/components/admin/use-debounced-value";
 import { queryKeys } from "@/lib/query-keys";
 import FormMessage from "@/components/ui/form-message";
@@ -411,7 +412,10 @@ function ManagePosts() {
                           <span className="line-clamp-2">{post.title}</span>
                         </TableCell>
                         <TableCell className="px-6 py-4">
-                          <PostStatusBadge status={post.status} />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <PostStatusBadge status={post.status} />
+                            {post.requiresLogin && <LockLabel />}
+                          </div>
                         </TableCell>
                         <TableCell className="px-6 py-4 text-sm text-gray-500">
                           {post.category?.name ?? "—"}

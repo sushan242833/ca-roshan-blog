@@ -28,6 +28,7 @@ function makePost(
     metaDescription: null,
     pdfUrl: null,
     pdfLabel: null,
+    requiresLogin: false,
     featuredImage: null,
     showFeaturedImage: true,
     showInHero: false,

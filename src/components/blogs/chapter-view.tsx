@@ -3,10 +3,9 @@ import ShareArticle from "@/components/blogs/share-article";
 import ArticleToc from "@/components/blogs/article-toc";
 import ChapterRail from "@/components/blogs/chapter-rail";
 import ReadingLayout from "@/components/blogs/reading-layout";
+import LockedContent from "@/components/reader/locked-content";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { buildToc } from "@/lib/toc";
-import { sanitizeArticleHtml } from "@/lib/sanitize-html";
-import { optimizeArticleImages } from "@/lib/article-images";
+import { processArticleHtml } from "@/lib/article-html";
 import type { ChapterDetailResponse, ChapterSummary } from "@/types/post";
 
 interface ChapterViewProps {
@@ -24,12 +23,8 @@ export default function ChapterView({
 }: ChapterViewProps) {
   const { chapter, prev, next } = data;
 
-  const sanitized = sanitizeArticleHtml(chapter.html ?? "");
-  const { html: withHeadingIds, headings } = buildToc(sanitized);
-  const cleanContent = optimizeArticleImages(
-    withHeadingIds
-      .replace(/<table(?=[\s>])/g, '<div class="table-scroll"><table')
-      .replace(/<\/table>/g, "</table></div>"),
+  const { html: cleanContent, headings } = processArticleHtml(
+    chapter.html ?? "",
   );
 
   const hasToc = headings.length > 0;
@@ -100,10 +95,17 @@ export default function ChapterView({
               : undefined
           }
         >
-          <div
-            className="article-body article-body-detail"
-            dangerouslySetInnerHTML={{ __html: cleanContent }}
-          />
+          {data.locked ? (
+            <LockedContent
+              target={{ kind: "chapter", slug: data.slug, chapterId: chapter.id }}
+              previewHtml=""
+            />
+          ) : (
+            <div
+              className="article-body article-body-detail"
+              dangerouslySetInnerHTML={{ __html: cleanContent }}
+            />
+          )}
 
           {/* Previous / next chapter navigation. Links prefetch by default,
                 so once chapters are ISR-cached the next one loads instantly. */}

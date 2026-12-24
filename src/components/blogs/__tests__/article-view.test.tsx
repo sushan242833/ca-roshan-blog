@@ -48,6 +48,7 @@ function makePost(overrides: Partial<PostDetailResponse>): PostDetailResponse {
     content: "<p>Body.</p>",
     pdfUrl: null,
     pdfLabel: null,
+    requiresLogin: false,
     ...overrides,
   };
 }
@@ -208,5 +209,28 @@ describe("ArticleView dates", () => {
     const post = makePost({ publishedAt: "2026-07-15T12:00:00.000Z" });
     const { container } = render(<ArticleView post={post} />);
     expect(container.textContent).toContain("July 15, 2026");
+  });
+});
+
+describe("ArticleView for a post that requires login", () => {
+  it("renders the preview inside the locked section with the sign-in prompt", () => {
+    const post = makePost({
+      requiresLogin: true,
+      locked: true,
+      content: "<h2>Intro</h2><p>Only the preview.</p>",
+    });
+    const { container, getByText } = render(<ArticleView post={post} />);
+
+    const locked = container.querySelector(".locked-content");
+    expect(locked).not.toBeNull();
+    expect(locked?.textContent).toContain("Only the preview.");
+    expect(getByText("Continue reading with a free sign-in")).toBeInTheDocument();
+    // The contents list would cover only the preview, so it is left out.
+    expect(container.querySelector("nav[aria-label*='ontents' i]")).toBeNull();
+  });
+
+  it("renders a free post without the locked section", () => {
+    const { container } = render(<ArticleView post={makePost({ requiresLogin: false })} />);
+    expect(container.querySelector(".locked-content")).toBeNull();
   });
 });

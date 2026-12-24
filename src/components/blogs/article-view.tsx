@@ -3,18 +3,11 @@ import Link from "next/link";
 import ShareArticle from "@/components/blogs/share-article";
 import ArticleToc from "@/components/blogs/article-toc";
 import ReadingLayout from "@/components/blogs/reading-layout";
+import LockedContent from "@/components/reader/locked-content";
 import { EyeIcon } from "@/components/icons";
-import { buildToc } from "@/lib/toc";
-import { sanitizeArticleHtml } from "@/lib/sanitize-html";
-import {
-  optimizeArticleImages,
-  optimizeCloudinaryUrl,
-} from "@/lib/article-images";
-import {
-  isValidPdfUrl,
-  toPublicFileLinks,
-  toPublicFileUrl,
-} from "@/lib/pdf-url";
+import { optimizeCloudinaryUrl } from "@/lib/article-images";
+import { hasPdfLinkBlock, processArticleHtml } from "@/lib/article-html";
+import { isValidPdfUrl, toPublicFileUrl } from "@/lib/pdf-url";
 import { DEFAULT_PDF_LABEL } from "@/lib/constants";
 import { formatLongDate } from "@/lib/format";
 import { SITE_NAME } from "@/config/site.config";
@@ -41,15 +34,11 @@ function formatViewCount(count: number): string {
 }
 
 export default function ArticleView({ post, shareUrl }: ArticleViewProps) {
-  const sanitized = sanitizeArticleHtml(post.content ?? "");
-  const { html: withHeadingIds, headings } = buildToc(sanitized);
-  const cleanContent = toPublicFileLinks(
-    optimizeArticleImages(
-      withHeadingIds
-        .replace(/<table(?=[\s>])/g, '<div class="table-scroll"><table')
-        .replace(/<\/table>/g, "</table></div>"),
-    ),
-  );
+  const {
+    sanitized,
+    html: cleanContent,
+    headings,
+  } = processArticleHtml(post.content ?? "", { publicFileLinks: true });
 
   const authorInitial = post.author?.name?.charAt(0).toUpperCase() ?? "R";
   const authorAvatar = post.author?.avatarUrl ?? ABOUT_AVATAR_SRC;
@@ -66,9 +55,7 @@ export default function ArticleView({ post, shareUrl }: ArticleViewProps) {
         ? [post.category]
         : [];
 
-  const contentHasPdfLink = /class="[^"]*\bpdf-link-block\b[^"]*"/.test(
-    sanitized,
-  );
+  const contentHasPdfLink = hasPdfLinkBlock(sanitized);
   const legacyPdfUrl =
     post.pdfUrl && isValidPdfUrl(post.pdfUrl)
       ? toPublicFileUrl(post.pdfUrl)
@@ -157,7 +144,9 @@ export default function ArticleView({ post, shareUrl }: ArticleViewProps) {
           bodyClassName="max-w-180"
           gapClassName="lg:gap-10"
           left={
-            headings.length > 0
+            // A locked post's contents list would only cover the preview; the
+            // unlocked view shows its own once the reader signs in.
+            headings.length > 0 && !post.locked
               ? {
                   key: "toc",
                   label: "Contents",
@@ -170,10 +159,17 @@ export default function ArticleView({ post, shareUrl }: ArticleViewProps) {
               : undefined
           }
         >
-          <div
-            className="article-body article-body-detail"
-            dangerouslySetInnerHTML={{ __html: cleanContent }}
-          />
+          {post.locked ? (
+            <LockedContent
+              target={{ kind: "post", slug: post.slug }}
+              previewHtml={cleanContent}
+            />
+          ) : (
+            <div
+              className="article-body article-body-detail"
+              dangerouslySetInnerHTML={{ __html: cleanContent }}
+            />
+          )}
 
           {showLegacyPdf && legacyPdfUrl && (
             <div className="article-body article-body-detail mt-8">

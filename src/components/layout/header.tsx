@@ -13,6 +13,7 @@ import {
 } from "@/config/site.config";
 import { MenuIcon, XIcon } from "@/components/icons";
 import HeaderSearch from "@/components/layout/header-search";
+import ReaderAccountLink from "@/components/reader/reader-account-link";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -144,6 +145,7 @@ export default function Header() {
         {/* Right icons */}
         <div className="flex items-center gap-3">
           <HeaderSearch />
+          <ReaderAccountLink />
 
           {/* Hamburger / Close — mobile only */}
           <button

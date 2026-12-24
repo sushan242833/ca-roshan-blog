@@ -75,6 +75,10 @@ export const WORD_NUMBERED_LIST_CLASS = "word-numbered";
 // Preview tokens
 export const PREVIEW_TOKEN_EXPIRY_MINUTES = 60;
 
+// The wrapper around a locked post's preview and sign-in prompt. The Article
+// structured data's hasPart.cssSelector points at it.
+export const LOCKED_CONTENT_CLASS = "locked-content";
+
 // Auth session — presence-only cookie checked by proxy.ts
 export const SESSION_COOKIE_NAME = "ca_roshan_session";
 export const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // mirrors backend refresh token lifetime

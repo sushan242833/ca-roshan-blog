@@ -13,6 +13,7 @@ import Spinner from "@/components/ui/spinner";
 import { toast } from "sonner";
 import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
+import { FEATURES } from "@/config/features";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { htmlToPlainText } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -74,6 +75,7 @@ export const postFormSchema = z.object({
     ),
   featured: z.boolean(),
   showInHero: z.boolean(),
+  requiresLogin: z.boolean(),
 });
 
 type PostFormValues = z.infer<typeof postFormSchema>;
@@ -91,6 +93,7 @@ const EMPTY_FORM_VALUES: PostFormValues = {
   metaDescription: "",
   featured: false,
   showInHero: false,
+  requiresLogin: false,
 };
 
 function isPostFormField(name: string): name is keyof PostFormValues {
@@ -149,6 +152,7 @@ function formValuesFromPost(post: PostDetailResponse): PostFormValues {
     metaDescription: post.metaDescription ?? "",
     featured: post.featured,
     showInHero: post.showInHero,
+    requiresLogin: post.requiresLogin ?? false,
   };
 }
 
@@ -257,6 +261,9 @@ export default function PostEditor({ postId }: PostEditorProps) {
       metaDescription: data.metaDescription,
       featured: data.featured,
       showInHero: data.showInHero,
+      // Only sent while reader login is on, so saving a post with the flag off
+      // never changes a value the editor did not show.
+      ...(FEATURES.readerLogin ? { requiresLogin: data.requiresLogin } : {}),
     };
   }
 
@@ -848,6 +855,24 @@ export default function PostEditor({ postId }: PostEditorProps) {
             </label>
             {errors.showInHero && (
               <p className={ERROR_TEXT}>{errors.showInHero.message}</p>
+            )}
+
+            {FEATURES.readerLogin && (
+              <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-brand-muted/50 pt-5">
+                <input
+                  type="checkbox"
+                  {...register("requiresLogin")}
+                  className={`mt-0.5 ${checkboxClass}`}
+                />
+                <span className="text-[14px] text-[#121c2a]">
+                  <span className="font-medium">Requires login</span>
+                  <span className={`block ${HELP_TEXT}`}>
+                    Visitors see a preview (about 150 words, or the first
+                    chapter of a long guide) and continue with Google to read
+                    the rest. The PDF link is shown only after sign-in.
+                  </span>
+                </span>
+              </label>
             )}
           </div>
         </div>

@@ -12,4 +12,6 @@ function isEnabled(value: string | undefined): boolean {
 export const FEATURES = {
   contactPage: isEnabled(process.env.FEATURE_FLAG_CONTACT_PAGE),
   notices: isEnabled(process.env.FEATURE_FLAG_NOTICES),
+  // Reader login with Google and the per-post "Requires login" switch.
+  readerLogin: isEnabled(process.env.FEATURE_FLAG_READER_LOGIN),
 } as const;

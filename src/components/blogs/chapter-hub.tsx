@@ -83,6 +83,12 @@ export default function ChapterHub({ index, basePath }: ChapterHubProps) {
                 Start reading
                 <ArrowRightIcon size={18} />
               </Link>
+              {index.requiresLogin && (
+                <p className="mt-4 text-[13px] text-[#566475]">
+                  The first chapter is free. Sign in with Google to read the
+                  rest.
+                </p>
+              )}
             </div>
           )}
         </div>

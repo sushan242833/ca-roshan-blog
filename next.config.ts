@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "path";
 import { CLOUDINARY_ORIGIN, LOCAL_UPLOADS_NOTE, resolveFilesProxy } from "./src/lib/files-proxy";
 import { UMAMI_HOST_URL, UMAMI_SCRIPT_ORIGIN, umamiWebsiteId } from "./src/lib/umami";
+import { GSI_CLIENT_URL, GSI_ORIGIN_PATH, GSI_STYLE_URL } from "./src/lib/google-identity";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 // Safely extract the origin (protocol + hostname + port) from an arbitrary URL
@@ -124,6 +125,19 @@ if (umamiWebsiteId(process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID)) {
   connectSources.push(UMAMI_HOST_URL);
 }
 
+// Reader login (FEATURE_FLAG_READER_LOGIN): Google Identity Services, exactly
+// the four entries Google's setup guide lists and nothing wider. frame-src
+// keeps 'self', which it inherited from default-src until now.
+const readerLoginEnabled = process.env.FEATURE_FLAG_READER_LOGIN === "1";
+const styleSources = ["'self'", "'unsafe-inline'"];
+const frameSources = ["'self'"];
+if (readerLoginEnabled) {
+  scriptSources.push(GSI_CLIENT_URL);
+  frameSources.push(GSI_ORIGIN_PATH);
+  connectSources.push(GSI_ORIGIN_PATH);
+  styleSources.push(GSI_STYLE_URL);
+}
+
 const csp = [
   "default-src 'self'",
   // 'unsafe-inline' is required in production too: the App Router bootstraps
@@ -132,24 +146,39 @@ const csp = [
   // Dropping it would require per-request nonces via middleware, which forces
   // all pages — including the static/ISR public pages — to render dynamically.
   `script-src ${scriptSources.join(" ")}`,
-  "style-src 'self' 'unsafe-inline'",
+  `style-src ${styleSources.join(" ")}`,
   "font-src 'self' data:",
   `img-src ${imgSources.join(" ")}`,
   `connect-src ${connectSources.join(" ")}`,
   // The notice PDF viewer runs pdf.js in a worker served from this site
   // (public/pdfjs/); blob: covers pdf.js creating a worker from a blob URL.
   "worker-src 'self' blob:",
+  ...(readerLoginEnabled ? [`frame-src ${frameSources.join(" ")}`] : []),
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join("; ");
 
+// Google's guide: when testing over http on localhost, Referrer-Policy must
+// be no-referrer-when-downgrade for the sign-in button to work; elsewhere it
+// recommends strict-origin-when-cross-origin, which production keeps.
+const referrerPolicy =
+  readerLoginEnabled && !isProduction
+    ? "no-referrer-when-downgrade"
+    : "strict-origin-when-cross-origin";
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Referrer-Policy", value: referrerPolicy },
+  // Google's guide: with FedCM the browser draws the sign-in popup and no
+  // header is needed; without it (older browsers), the popup needs
+  // Cross-Origin-Opener-Policy: same-origin-allow-popups.
+  ...(readerLoginEnabled
+    ? [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }]
+    : []),
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
@@ -188,6 +217,7 @@ const nextConfig: NextConfig = {
   env: {
     FEATURE_FLAG_CONTACT_PAGE: process.env.FEATURE_FLAG_CONTACT_PAGE ?? "0",
     FEATURE_FLAG_NOTICES: process.env.FEATURE_FLAG_NOTICES ?? "0",
+    FEATURE_FLAG_READER_LOGIN: process.env.FEATURE_FLAG_READER_LOGIN ?? "0",
   },
 
   turbopack: {

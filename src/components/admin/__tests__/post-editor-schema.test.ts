@@ -18,6 +18,7 @@ const validValues = {
   metaDescription: "",
   featured: false,
   showInHero: false,
+  requiresLogin: false,
 };
 
 function issuePaths(values: unknown): string[] {

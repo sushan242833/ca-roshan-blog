@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import LockLabel from "@/components/posts/lock-label";
 import { SITE_NAME } from "@/config/site.config";
 import { formatPostDate, htmlToPlainText } from "@/lib/format";
 import PostImagePlaceholder from "@/components/posts/post-image-placeholder";
@@ -195,6 +196,8 @@ export default function PostCard({
             )}
           </div>
         )}
+
+        {post.requiresLogin && <LockLabel />}
 
         {/* Title */}
         <h3 className={config.titleClassName}>{post.title}</h3>

@@ -65,6 +65,9 @@ export async function generateMetadata({
     return {
       title: pageTitle,
       description,
+      // A locked chapter's page holds only its title and the sign-in prompt,
+      // so it stays out of search results (and out of the sitemap).
+      ...(data.locked ? { robots: { index: false, follow: true } } : {}),
       alternates: { canonical: `/blogs/${slug}/${chapter}` },
       openGraph: {
         ...OG_BASE,
@@ -113,10 +116,10 @@ export default async function ChapterPage({ params }: PageProps) {
   const breadcrumbs = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Blogs", path: "/blogs" },
-    { name: data.title, path: `/blogs/${encodeURIComponent(slug)}` },
+    { name: data.title, path: `/blogs/${encodeURIComponent(data.slug)}` },
     {
       name: data.chapter.title,
-      path: `/blogs/${encodeURIComponent(slug)}/${encodeURIComponent(chapter)}`,
+      path: `/blogs/${encodeURIComponent(data.slug)}/${encodeURIComponent(data.chapter.id)}`,
     },
   ]);
 
@@ -127,7 +130,7 @@ export default async function ChapterPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
       />
       {/* Same slug as the landing page, so all chapters share one visit. */}
-      <ViewTracker slug={slug} />
+      <ViewTracker slug={data.slug} />
       <ChapterView
         basePath={`/blogs/${slug}`}
         data={data}

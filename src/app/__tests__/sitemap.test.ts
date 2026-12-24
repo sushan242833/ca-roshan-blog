@@ -80,6 +80,28 @@ describe("sitemap chapters", () => {
     }
   });
 
+  it("lists only the free first chapter of a post that requires login", async () => {
+    apiRequest.mockImplementation(async (path: string) => {
+      if (path === "/v1/posts/chapter-manifest") {
+        return [
+          { slug: "locked-guide", chapterIds: ["intro", "part-2", "part-3"], requiresLogin: true },
+          { slug: "open-guide", chapterIds: ["a", "b"], requiresLogin: false },
+        ];
+      }
+      if (path.startsWith("/v1/posts")) {
+        return { items: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 1 } };
+      }
+      if (path.startsWith("/v1/categories")) return [];
+      throw new Error(`unexpected ${path}`);
+    });
+    const sitemap = await loadSitemap(false);
+    const urls = (await sitemap()).map((e) => e.url);
+    expect(urls.some((url) => url.endsWith("/blogs/locked-guide/intro"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/blogs/locked-guide/part-2"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/blogs/locked-guide/part-3"))).toBe(false);
+    expect(urls.filter((url) => url.includes("/blogs/open-guide/"))).toHaveLength(2);
+  });
+
   it("still lists the posts when the chapter manifest fails", async () => {
     apiRequest.mockImplementation(async (path: string) => {
       if (path === "/v1/posts/chapter-manifest") throw new Error("down");

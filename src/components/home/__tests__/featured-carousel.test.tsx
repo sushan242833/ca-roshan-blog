@@ -51,6 +51,7 @@ function makePost(n: number): PostSummaryResponse {
     metaDescription: null,
     pdfUrl: null,
     pdfLabel: null,
+    requiresLogin: false,
     featuredImage: {
       id: `img-${n}`,
       url: `https://example.test/${n}.webp`,
