@@ -10,6 +10,7 @@ import {
   Tag,
   Image as ImageIcon,
   Users,
+  UserCheck,
   Settings,
   LogOut,
   Megaphone,
@@ -52,6 +53,9 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: "/admin/subscribers",
     icon: Users,
   },
+  ...(FEATURES.readerLogin
+    ? [{ label: "Readers", href: "/admin/readers", icon: UserCheck }]
+    : []),
 ];
 
 function getInitials(name: string): string {

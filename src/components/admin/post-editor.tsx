@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { ApiRequestError, apiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FEATURES } from "@/config/features";
+import RequiresLoginField from "@/components/admin/requires-login-field";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { htmlToPlainText } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
@@ -195,6 +196,7 @@ export default function PostEditor({ postId }: PostEditorProps) {
   const metaDescriptionValue = useWatch({ control, name: "metaDescription" });
   const selectedTagIds = useWatch({ control, name: "tagIds" });
   const selectedCategoryIds = useWatch({ control, name: "categoryIds" });
+  const requiresLoginValue = useWatch({ control, name: "requiresLogin" });
 
   const categoriesQuery = useQuery({
     queryKey: queryKeys.categories,
@@ -858,21 +860,12 @@ export default function PostEditor({ postId }: PostEditorProps) {
             )}
 
             {FEATURES.readerLogin && (
-              <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-brand-muted/50 pt-5">
-                <input
-                  type="checkbox"
-                  {...register("requiresLogin")}
-                  className={`mt-0.5 ${checkboxClass}`}
-                />
-                <span className="text-[14px] text-[#121c2a]">
-                  <span className="font-medium">Requires login</span>
-                  <span className={`block ${HELP_TEXT}`}>
-                    Visitors see a preview (about 150 words, or the first
-                    chapter of a long guide) and continue with Google to read
-                    the rest. The PDF link is shown only after sign-in.
-                  </span>
-                </span>
-              </label>
+              <RequiresLoginField
+                registration={register("requiresLogin")}
+                checked={requiresLoginValue === true}
+                checkboxClass={checkboxClass}
+                helpTextClass={HELP_TEXT}
+              />
             )}
           </div>
         </div>

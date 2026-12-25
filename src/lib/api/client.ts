@@ -148,3 +148,34 @@ export function authenticatedApiRequest<T>(
     },
   });
 }
+
+/**
+ * A file download (CSV and the like) with the admin's Bearer token in the
+ * Authorization header, never in the URL. Resolves to the file only for a
+ * 2xx response that is not the API's JSON envelope; anything else is thrown
+ * as an ApiRequestError, so an error body is never saved as the file.
+ */
+export async function authenticatedDownloadRequest(
+  path: string,
+  accessToken: string | null,
+): Promise<Blob> {
+  if (accessToken === null) {
+    throw new ApiRequestError("Not authenticated.", 401);
+  }
+
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  const contentType = res.headers.get("content-type") ?? "";
+  if (!res.ok || contentType.includes("application/json")) {
+    // The API's JSON error envelope, or a non-JSON failure page.
+    await unwrapResponse<never>(res);
+    throw new ApiRequestError("Download failed.", res.status);
+  }
+
+  return res.blob();
+}

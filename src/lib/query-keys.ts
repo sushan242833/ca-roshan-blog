@@ -25,6 +25,12 @@ export interface SubscriberListFilters {
   page: number;
 }
 
+export interface ReaderListFilters {
+  search: string;
+  sort: string;
+  page: number;
+}
+
 export const queryKeys = {
   // Reference data — shared by the management screens AND the post editor.
   categories: ["categories"] as const,
@@ -64,6 +70,15 @@ export const queryKeys = {
   subscribers: (filters: SubscriberListFilters) =>
     ["subscribers", filters] as const,
   subscriberStats: ["subscriberStats"] as const,
+
+  // Readers (admin readers page). Every key starts with "readers" so one
+  // invalidation after a delete refreshes the lists, stats and details.
+  readers: (filters: ReaderListFilters) => ["readers", "list", filters] as const,
+  readerStats: ["readers", "stats"] as const,
+  readerDetail: (id: string) => ["readers", "detail", id] as const,
+  readerPosts: (page: number) => ["readers", "posts", page] as const,
+  postReaders: (postId: string, page: number) =>
+    ["readers", "postReaders", postId, page] as const,
 
   // Dashboard recent-activity list (admin list, sorted client-side).
   dashboardRecent: ["dashboardRecent"] as const,

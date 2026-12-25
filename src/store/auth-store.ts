@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import {
   apiRequest,
   authenticatedApiRequest,
+  authenticatedDownloadRequest,
   authenticatedUploadRequest,
   ApiRequestError,
   type ApiRequestOptions,
@@ -46,6 +47,12 @@ export interface AuthStoreState {
   authedFetch: AuthedFetch;
   /** Multipart counterpart of authedFetch with the same 401-retry. */
   authedUpload: <T>(path: string, formData: FormData) => Promise<T>;
+  /**
+   * File download (e.g. a CSV export) with the same 401-retry. The token goes
+   * in the Authorization header, never in the URL. Rejects on any error
+   * response, so an error is never handed back as a file.
+   */
+  authedDownload: (path: string) => Promise<Blob>;
   /** Current token at call time — for callers like revalidatePublicContent. */
   getAccessToken: () => string | null;
   refreshAccessToken: () => Promise<string | null>;
@@ -182,6 +189,21 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         throw err;
       }
       return authenticatedUploadRequest<T>(path, newToken, formData);
+    }
+  },
+
+  authedDownload: async (path: string): Promise<Blob> => {
+    try {
+      return await authenticatedDownloadRequest(path, get().accessToken);
+    } catch (err) {
+      if (!(err instanceof ApiRequestError) || err.status !== 401) {
+        throw err;
+      }
+      const newToken = await get().refreshAccessToken();
+      if (!newToken) {
+        throw err;
+      }
+      return authenticatedDownloadRequest(path, newToken);
     }
   },
 

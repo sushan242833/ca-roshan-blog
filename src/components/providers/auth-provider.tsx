@@ -22,6 +22,7 @@ export interface AuthContextValue {
   logout: () => Promise<void>;
   authedFetch: AuthedFetch;
   authedUpload: AuthStoreState["authedUpload"];
+  authedDownload: AuthStoreState["authedDownload"];
   getAccessToken: AuthStoreState["getAccessToken"];
   setAdmin: AuthStoreState["setAdmin"];
 }
@@ -87,6 +88,7 @@ export function useAuth(): AuthContextValue {
   const storeLogout = useAuthStore((state) => state.logout);
   const authedFetch = useAuthStore((state) => state.authedFetch);
   const authedUpload = useAuthStore((state) => state.authedUpload);
+  const authedDownload = useAuthStore((state) => state.authedDownload);
   const getAccessToken = useAuthStore((state) => state.getAccessToken);
   const setAdmin = useAuthStore((state) => state.setAdmin);
 
@@ -103,6 +105,7 @@ export function useAuth(): AuthContextValue {
     logout,
     authedFetch,
     authedUpload,
+    authedDownload,
     getAccessToken,
     setAdmin,
   };

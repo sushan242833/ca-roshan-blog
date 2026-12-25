@@ -14,6 +14,7 @@ export const SITEMAP_REVALIDATE_SECONDS = 3600;
 export const POSTS_PER_PAGE = 9;
 export const ADMIN_POSTS_PER_PAGE = 10;
 export const ADMIN_SUBSCRIBERS_PER_PAGE = 20;
+export const ADMIN_READERS_PER_PAGE = 20;
 export const ADMIN_NOTICES_PER_PAGE = 10;
 export const ADMIN_TRASH_PER_PAGE = 20;
 // The admin post list endpoint only sorts by createdAt — fetch a larger pool

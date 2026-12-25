@@ -79,6 +79,18 @@ describe("ViewTracker", () => {
     );
   });
 
+  it("encodes a Nepali slug exactly once", async () => {
+    // The pages pass the slug from the API response, which is decoded text.
+    // (Route params are already percent-encoded; passing those would encode
+    // twice, as %25E0..., and the backend would never find the post.)
+    const tracker = await loadTracker();
+    await openPage(tracker, "नेपाल-कर");
+
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toBe(`${API_BASE}/v1/posts/${encodeURIComponent("नेपाल-कर")}/view`);
+    expect(url).not.toContain("%25");
+  });
+
   it("counts once under StrictMode", async () => {
     const { default: ViewTracker } = await loadTracker();
     render(
