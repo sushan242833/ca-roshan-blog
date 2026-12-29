@@ -99,7 +99,14 @@ function GoogleButton() {
     if (!google || !buttonRef.current || !clientId) return;
     google.accounts.id.initialize({
       client_id: clientId,
-      use_fedcm_for_button: true,
+      // Google's popup flow, not FedCM: FedCM's token step fails silently
+      // (only a console "NetworkError: Error retrieving a token") when
+      // Chrome's third-party sign-in setting, an extension or the OAuth
+      // client blocks it. The popup works in every browser and shows
+      // Google's own error page (such as origin_mismatch) instead. It needs
+      // Cross-Origin-Opener-Policy: same-origin-allow-popups, set in
+      // next.config.ts.
+      use_fedcm_for_button: false,
       callback: async ({ credential }) => {
         if (!credential) return;
         setStatus("signing-in");
@@ -197,8 +204,9 @@ export default function ReaderLoginPrompt() {
       {inApp === false && <GoogleButton />}
 
       <p className="mx-auto mt-6 max-w-md text-[12px] leading-relaxed text-[#566475]">
-        When you sign in, we store your name, your email address and which
-        locked posts you read. See our{" "}
+        When you sign in, we store your name, email address and Google
+        account ID, when you sign in, and which locked posts you read and
+        when. The site owner can see this. See our{" "}
         <Link href="/privacy" className="underline hover:text-[#121c2a]">
           privacy notice
         </Link>

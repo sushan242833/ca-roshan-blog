@@ -173,8 +173,8 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: referrerPolicy },
-  // Google's guide: with FedCM the browser draws the sign-in popup and no
-  // header is needed; without it (older browsers), the popup needs
+  // Google's guide: the sign-in button uses Google's popup flow (not FedCM,
+  // see reader-login-prompt.tsx), and that popup needs
   // Cross-Origin-Opener-Policy: same-origin-allow-popups.
   ...(readerLoginEnabled
     ? [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }]

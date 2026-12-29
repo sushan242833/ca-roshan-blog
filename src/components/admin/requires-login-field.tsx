@@ -25,7 +25,7 @@ export default function RequiresLoginField({
       <span className="text-[14px] text-[#121c2a]">
         <span className="font-medium">Requires login</span>
         <span className={`block ${helpTextClass}`}>
-          Visitors see a preview (about 150 words, or the first chapter of a
+          Visitors see a preview (up to 50 words, or the first chapter of a
           long guide) and continue with Google to read the rest. The PDF link
           is shown only after sign-in.
         </span>

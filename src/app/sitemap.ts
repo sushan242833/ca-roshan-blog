@@ -17,6 +17,7 @@ const STATIC_PATHS = [
   "/blogs",
   "/categories",
   "/about",
+  "/privacy",
   ...(FEATURES.contactPage ? ["/contact"] : []),
   ...(FEATURES.notices ? [NOTICES_PATH] : []),
 ];

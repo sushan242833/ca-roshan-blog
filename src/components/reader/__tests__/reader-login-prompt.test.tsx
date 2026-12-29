@@ -78,7 +78,9 @@ describe("ReaderLoginPrompt", () => {
     render(<Prompt />);
 
     expect(
-      screen.getByText(/we store your name, your email address and which locked posts you read/i),
+      screen.getByText(
+        /we store your name, email address and Google account ID, when you sign in, and which locked posts you read and when\. The site owner can see this\./i,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /privacy notice/i })).toHaveAttribute(
       "href",

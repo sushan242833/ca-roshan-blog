@@ -57,6 +57,14 @@ describe("sitemap notices", () => {
   });
 });
 
+describe("sitemap static pages", () => {
+  it("includes the privacy notice", async () => {
+    const sitemap = await loadSitemap(false);
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls.some((url) => url.endsWith("/privacy"))).toBe(true);
+  });
+});
+
 describe("sitemap chapters", () => {
   it("lists every chapter of a paginated post with its post's lastModified", async () => {
     apiRequest.mockImplementation(async (path: string) => {

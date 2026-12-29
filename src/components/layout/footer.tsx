@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   CONTACT_EMAIL,
   LINKEDIN_URL,
@@ -132,6 +133,14 @@ export default function Footer({
           </button>
         </form>
 
+        <p className="text-xs text-brand-muted">
+          We use your email only for the newsletter. See our{" "}
+          <Link href="/privacy" className="underline hover:text-white">
+            privacy notice
+          </Link>
+          .
+        </p>
+
         {isError && (
           <div className="rounded-lg border border-red-500/40 bg-red-950/30 p-4">
             <p className="text-sm text-red-300">
@@ -210,6 +219,16 @@ export default function Footer({
             </div>
           </div>
         </div>
+
+        {/* Bottom row: on every public page, the home page included. */}
+        <nav
+          aria-label="Legal"
+          className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-sm text-brand-muted"
+        >
+          <Link href="/privacy" className="transition-colors hover:text-white">
+            Privacy
+          </Link>
+        </nav>
       </div>
     </footer>
   );
