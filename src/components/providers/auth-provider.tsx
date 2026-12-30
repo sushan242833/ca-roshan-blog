@@ -67,8 +67,13 @@ export default function AuthProvider({
       expiryMs - Date.now() - PROACTIVE_REFRESH_LEEWAY_MS,
       5_000,
     );
+    // A hidden tab does not refresh: each refresh is a database read and
+    // write, and a tab left open would otherwise wake the database every 14
+    // minutes for as long as it stays open. When the admin comes back,
+    // authedFetch's 401 retry renews the token on the next request (one
+    // shared refresh, however many requests fail at once).
     const timer = setTimeout(() => {
-      void refreshAccessToken();
+      if (document.visibilityState === "visible") void refreshAccessToken();
     }, delay);
     return () => clearTimeout(timer);
   }, [accessToken, refreshAccessToken]);
