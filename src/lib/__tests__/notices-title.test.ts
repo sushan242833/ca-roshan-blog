@@ -52,7 +52,7 @@ describe("public fetches capitalise titles", () => {
 
 describe("public fetch requests", () => {
   const LIST = { pinned: [], items: [], pagination: { page: 3, limit: 10, total: 0, totalPages: 0 } };
-  const CACHED = { next: { revalidate: 300, tags: ["notices"] } };
+  const CACHED = { next: { revalidate: 3600, tags: ["notices"] } };
 
   it("list: page and limit, always in released order, cached", async () => {
     apiRequest.mockResolvedValue(LIST);

@@ -5,7 +5,10 @@
 // every cached page re-hit the API and the database once a minute for content
 // that changes a few times a week.
 export const CONTENT_REVALIDATE_SECONDS = 3600; // post lists & article pages
-export const STATIC_PAGE_REVALIDATE_SECONDS = 300; // about & category pages
+// Category pages: 3600 s like the rest. A crawler can otherwise trigger a
+// database query every 5 minutes, and the database (Neon) sleeps only after
+// 5 idle minutes.
+export const STATIC_PAGE_REVALIDATE_SECONDS = 3600; // about & category pages
 // The sitemap walks EVERY published post, and crawlers request it far more often
 // than the corpus changes — hence its own, much longer window.
 export const SITEMAP_REVALIDATE_SECONDS = 3600;
@@ -81,7 +84,10 @@ export const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // mirrors backe
 
 // Public notices: list page size, and how long cached notice data is reused.
 // Admin changes purge the "notices" tag at once; this window only bounds how
-// late a scheduled notice can appear.
+// late a time-based change shows: a scheduled notice going live, a pin ending
+// or a notice reaching its archive date can appear up to an hour late (plus
+// one visitor, who still gets the old page and triggers the refresh). Kept at
+// an hour so crawlers cannot keep the database awake.
 export const PUBLIC_NOTICES_PER_PAGE = 10;
-export const NOTICES_REVALIDATE_SECONDS = 300;
+export const NOTICES_REVALIDATE_SECONDS = 3600;
 export const NOTICE_NEW_DAYS = 7;
