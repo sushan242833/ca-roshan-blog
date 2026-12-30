@@ -229,3 +229,55 @@ describe("authedFetch 401 refresh behavior", () => {
     );
   });
 });
+
+describe("proactive refresh", () => {
+  // A JWT-shaped token whose exp is in one second: the provider then arms its
+  // renewal timer at the 5-second minimum delay.
+  function soonExpiringToken(): string {
+    const encode = (value: object) =>
+      btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+    const exp = Math.floor(Date.now() / 1000) + 1;
+    return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: "admin-1", exp })}.sig`;
+  }
+
+  function setVisibility(state: DocumentVisibilityState) {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => state,
+    });
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    setVisibility("visible");
+  });
+
+  async function mountWithTokenAndWait(visibility: DocumentVisibilityState) {
+    const harness = stubFetch();
+    harness.routes.set("/v1/auth/refresh", () => success({ accessToken: TOKEN_2 }));
+    vi.useFakeTimers();
+    setVisibility(visibility);
+    useAuthStore.setState({ accessToken: soonExpiringToken(), admin: null, isLoading: false });
+
+    render(
+      <AuthProvider restoreSessionOnMount={false}>
+        <CaptureAuth />
+      </AuthProvider>,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    return harness;
+  }
+
+  it("renews the token before it expires while the tab is visible", async () => {
+    const harness = await mountWithTokenAndWait("visible");
+    expect(harness.callsTo("/v1/auth/refresh")).toHaveLength(1);
+    expect(useAuthStore.getState().accessToken).toBe(TOKEN_2);
+  });
+
+  it("does not renew while the tab is hidden, so an open tab cannot keep the database awake", async () => {
+    const harness = await mountWithTokenAndWait("hidden");
+    expect(harness.callsTo("/v1/auth/refresh")).toHaveLength(0);
+  });
+});
